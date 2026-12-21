@@ -120,6 +120,13 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 .syncbar small{display:block;font-weight:600;font-size:13px;opacity:.7}
 .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#999;margin-right:6px;vertical-align:middle}
 .live.on{background:#1f9d55}
+.pill{position:fixed;left:12px;bottom:12px;z-index:40;background:var(--blk);color:var(--snow);border:2px solid var(--snow);padding:5px 12px;font-size:13px;font-weight:800;border-radius:999px}
+.pill::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e0a100;margin-right:7px;vertical-align:1px}
+.pill.on::before{background:#22b35e}.pill.off::before{background:#ff4d5e}
+.lvrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:2px solid var(--blk)}
+.lvrow .pts{font-family:'Archivo Black',Impact,sans-serif;font-size:28px;line-height:1}
+.lvrow.me b{color:var(--red)}.lvrow .tag{margin:0}
+.lv h3{margin:22px 0 4px}
 #ov{position:fixed;inset:0;z-index:50;background:var(--red);color:var(--snow);display:grid;place-items:center;padding:24px;text-align:center;overflow:auto}
 #ov .in{max-width:760px}
 #ov-t{font-weight:800;font-size:20px;margin-bottom:10px}
@@ -161,6 +168,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
   </section>
 
   <div id="p-body" hidden>
+    <section class="band paper" id="live"><div class="wrap lv"><h2>Live fra dommerbordet</h2><div id="lv"><p>Venter på dommeren …</p></div></div></section>
     <section class="band blkband" id="r1">
       <div class="wrap">
         <h2>Runde 1: Punk-julelåt</h2>
@@ -194,7 +202,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
       <div class="wrap">
         <h2>Runde 2: Reklameduellen</h2>
         <div id="r2-lock" class="lock">
-          <p>Låst. Bare for de to som <b>ikke</b> vant runde 1. Dommeren gir dere kodeordet.</p>
+          <p>Låst. Åpner seg av seg selv for de to som skal i duellen. Ikke koblet til? Dommeren kan gi dere kodeordet.</p>
           <form id="r2-form" class="lock">
             <label for="code" style="font-weight:800">Kodeord</label>
             <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -202,6 +210,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
             <div class="err" id="r2-err" role="status"></div>
           </form>
         </div>
+        <div id="r2-safe" hidden><div class="tema"><small>Du vant runde 1</small><b>Du er trygg!</b></div><p style="font-size:18px">Len deg tilbake. Du er meddommer og har én bonusstemme verdt 2 poeng i duellen.</p></div>
         <div id="r2-open" hidden>
           <p style="font-size:18px">Lag en 30–45 sekunders TV-reklame for verdens verste julegave. Selg den som om livet ditt avhenger av det. Det gjør det nesten: taperen tar straffen.</p>
           <div class="tema"><small>Produktet ditt</small><b id="p-gave"></b></div>
@@ -235,22 +244,30 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
     </div>
   </section>
 
+  <section class="band paper">
+    <div class="wrap">
+      <h2>Styring</h2>
+      <div class="row"><button class="hot" id="op-all">Åpne konvoluttene for alle</button><button id="show" aria-pressed="true">Vis poeng live</button></div>
+      <p class="small" id="net" style="margin:14px 0 0">Kobler til …</p>
+      <h3 style="margin-top:20px">Tilkoblet</h3>
+      <p id="who">Ingen har åpnet siden sin ennå.</p>
+    </div>
+  </section>
+
   <section class="band ash">
     <div class="wrap">
       <h2>Stoppeklokke</h2>
       <div class="box tm" data-tm="adm" data-sec="600" style="max-width:520px">
         <div class="pre">
-          <button data-pre="600" data-lab="Låt-forberedelse">Låt-forberedelse 10:00</button>
-          <button data-pre="60" data-lab="Fremføring av låt">Låt 1:00</button>
-          <button data-pre="300" data-lab="Reklame-forberedelse">Reklame-forb. 5:00</button>
-          <button data-pre="45" data-lab="Reklamen">Reklame 0:45</button>
+          <button data-pre="600" data-lab="p1">Låt-forberedelse 10:00</button>
+          <button data-pre="60" data-lab="l">Låt 1:00</button>
+          <button data-pre="300" data-lab="p2">Reklame-forb. 5:00</button>
+          <button data-pre="45" data-lab="r">Reklame 0:45</button>
         </div>
         <div class="dig">10:00</div>
         <div class="row"><button class="hot" data-t="go">Start</button><button data-t="rs">Nullstill</button></div>
-        <p class="small" id="tx" style="margin:14px 0 0">Start, pause og nullstill sendes til alle telefonene.</p>
+        <p class="small" style="margin:14px 0 0">Start, pause og nullstill vises på alle telefonene.</p>
       </div>
-      <h3 style="margin-top:24px">Tilkoblet</h3>
-      <p id="who" class="small">Ingen har åpnet siden sin ennå.</p>
     </div>
   </section>
 
@@ -290,7 +307,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
       <h2>QR-koder til konvoluttene</h2>
       <p>Lenken til siden er fylt inn. Du får én kode per konvolutt. Din egen side er lenken med <code>#dommer</code> på slutten. Den skal ikke i noen konvolutt.</p>
       <div class="row" style="max-width:720px">
-        <input id="lnk" type="url" placeholder="https://claude.ai/public/artifacts/…" style="flex:1 1 260px">
+        <input id="lnk" type="url" placeholder="https://…github.io/julegrums-cupen/" style="flex:1 1 260px">
         <button class="hot" id="mkqr">Lag QR-koder</button>
       </div>
       <div class="qrs" id="qrs"></div>
@@ -305,6 +322,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
   </section>
 </main>
 
+<div id="pill" class="pill" hidden role="status">Kobler til …</div>
 <div id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ov-b">
   <div class="in">
     <div id="ov-t"></div>
@@ -315,6 +333,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="mqtt.min.js"></script>
 <script>
 {
 const P={
@@ -335,15 +354,18 @@ const ST=[
   ['Glade jul','Skrik «Glade jul» som punk, med nisselue på og luftgitar. Hele første vers.']
 ];
 const K='julegrums26';
-const NT='https://ntfy.sh/jgc26-94ad4f1e2c8c31d3';
+const LAB={p1:'Låt-forberedelse',l:'Fremføring av låt',p2:'Reklame-forberedelse',r:'Reklamen'};
+const TOP='julegrums26/2b560e11425e30e0';
+const BROKERS=window.JGC_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 let S;
 
-function def(){const r1={},r2={};IDS.forEach(i=>{r1[i]={e:0,j:0,p:0};r2[i]={o:0,h:0,f:0}});return{a:{r1,r2,w1:null,folk:null,w2:null,st:null,rot:0,link:''},p:{op:{},ul:{}}}}
+function def(){const r1={},r2={};IDS.forEach(i=>{r1[i]={e:0,j:0,p:0};r2[i]={o:0,h:0,f:0}});return{a:{r1,r2,w1:null,folk:null,w2:null,st:null,rot:0,link:'',tm:null,open:false,show:true,ov:null},p:{op:{},ul:{}}}}
 function merge(x){const d=def();if(!x||typeof x!=='object'||!x.a)return d;const a=x.a,p=x.p||{};
   d.a={...d.a,...a,r1:{...d.a.r1,...(a.r1||{})},r2:{...d.a.r2,...(a.r2||{})}};d.p={op:{...(p.op||{})},ul:{...(p.ul||{})}};return d}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(MODE==='adm')pub()}
+let MODE=null;
 
 function ransom(t){let k=0;return t.split(' ').map(w=>`<span style="white-space:nowrap">${[...w].map(c=>`<span class="rn r${(k++*3)%5}">${c}</span>`).join('')}</span>`).join('<span class="sp"></span> ')}
 
@@ -391,44 +413,84 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-p
   if(b.dataset.pre){t.dur=t.left=+b.dataset.pre;t.end=0;t.lab=b.dataset.lab;el.classList.remove('done')}
   else if(b.dataset.t==='go'){if(t.end){t.left=Math.max(0,(t.end-Date.now())/1000);t.end=0}else{if(t.left<=0)t.left=t.dur;el.classList.remove('done');t.end=Date.now()+t.left*1000}}
   else{t.left=t.dur;t.end=0;el.classList.remove('done')}
-  tmDraw(id);if(id==='adm')send(t,b.dataset.t==='rs'?'reset':t.end?'run':'pause')});
+  tmDraw(id);if(id==='adm'){S.a.tm={mode:b.dataset.t==='rs'?'reset':t.end?'run':'pause',lab:t.lab||'p1',dur:t.dur,left:t.left,end:t.end,ts:Date.now()};save()}});
 
-/* ---------- sync via ntfy ---------- */
-function post(o){return fetch(NT,{method:'POST',body:JSON.stringify(o)})}
-function send(t,mode){const o={k:'tm',mode,lab:t.lab||'Låt-forberedelse',dur:t.dur,left:t.left,end:t.end,ts:Date.now()};
-  post(o).then(r=>{$('#tx').textContent=r.ok?'Sendt til alle telefonene ✓':'Klarte ikke å sende (feil '+r.status+'). Telefonene bruker egne klokker.'},()=>{$('#tx').textContent='Fikk ikke kontakt med nettet. Telefonene bruker egne klokker.'})}
-let es=null,SY=null,syDone=false;const seen={};
-function listen(){if(es||!window.EventSource)return;es=new EventSource(NT+'/sse?since=3h');es.onmessage=e=>{let m,o;try{m=JSON.parse(e.data);if(m.event!=='message')return;o=JSON.parse(m.message)}catch(x){return}if(!o||typeof o!=='object')return;onSync(o);onHello(o,m)}}
-function onSync(o){if(o.k!=='tm'||typeof o.ts!=='number')return;if(SY&&o.ts<=SY.ts)return;SY={mode:String(o.mode),lab:String(o.lab).slice(0,40),dur:+o.dur||0,left:+o.left||0,end:+o.end||0,ts:o.ts};syDone=SY.mode==='run'&&SY.end<=Date.now();drawSync()}
-function drawSync(){const bar=$('#sync');if(!SY||SY.mode==='reset'||(SY.mode==='run'&&Date.now()-SY.end>90000)||(SY.mode==='pause'&&Date.now()-SY.ts>3*3600e3)){bar.hidden=true;return}
-  const left=SY.mode==='run'?Math.max(0,(SY.end-Date.now())/1000):SY.left;bar.hidden=false;$('#sy-l').textContent=SY.lab;$('#sy-d').textContent=fmt(left);
-  $('#sy-s').textContent=SY.mode==='pause'?'Pause':left<=0?'Tiden er ute!':'Dommerens klokke';bar.classList.toggle('done',SY.mode==='run'&&left<=0);
-  if(SY.mode==='run'&&left<=0&&!syDone){syDone=true;beep();navigator.vibrate?.([400,150,400])}}
-setInterval(()=>{if(cur&&!$('#v-p').hidden)drawSync()},250);
-function hello(id){try{if(sessionStorage.getItem('hei-'+id))return;sessionStorage.setItem('hei-'+id,'1')}catch(e){}post({k:'hei',who:id,ts:Date.now()}).catch(()=>{})}
-function onHello(o,m){if(o.k!=='hei'||!P[o.who])return;seen[o.who]=m.time*1000;$('#who').innerHTML=IDS.map(i=>`<span style="margin-right:14px;white-space:nowrap"><span class="live ${seen[i]?'on':''}"></span>${P[i].n}${seen[i]?' '+new Date(seen[i]).toLocaleTimeString('no',{hour:'2-digit',minute:'2-digit'}):''}</span>`).join('')}
-
+/* ---------- live via MQTT (two public brokers) ---------- */
+let CL=[],L=null,lastOv=0,syTs=0,syDone=false,lastPub=0;const seen={};
+function pill(cls,t){const p=$('#pill');p.hidden=false;p.className='pill '+cls;p.textContent=t}
+function netChanged(){const n=CL.filter(c=>c.connected).length;pill(n?'on':'off',n?'Live':'Frakoblet – prøver igjen');
+  $('#net').textContent=CL.map((c,i)=>'Server '+(i+1)+': '+(c.connected?'tilkoblet ✓':'ikke tilkoblet')).join(' · ')+(n?'':'. Sjekk nettet. Alt virker lokalt likevel.')}
+function pubAll(t,o){const m=JSON.stringify(o);CL.forEach(c=>{if(c.connected)c.publish(t,m,{qos:1,retain:true})})}
+function pub(){if(MODE!=='adm')return;const a=S.a;lastPub=Math.max(Date.now(),lastPub+1);
+  pubAll(TOP+'/state',{v:1,ts:lastPub,open:a.open,show:a.show,r1:a.show?a.r1:null,r2:a.show?a.r2:null,w1:a.w1,folk:a.folk,w2:a.w2,st:a.st,tm:a.tm,ov:a.ov})}
+function hello(){if(MODE==='p'&&cur)pubAll(TOP+'/hei/'+cur,{ts:Date.now()})}
+function net(){if(CL.length)return;if(typeof mqtt==='undefined'){pill('off','Ingen live-kobling');return}pill('','Kobler til …');
+  CL=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'jgc'+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000,keepalive:30});
+    c.on('connect',()=>{c.subscribe(TOP+'/#',{qos:1});netChanged();if(MODE==='adm')pub();else hello()});
+    c.on('close',netChanged);c.on('offline',netChanged);c.on('error',()=>{});
+    c.on('message',(t,m)=>{let o;try{o=JSON.parse(m.toString())}catch(e){return}if(!o||typeof o!=='object')return;
+      if(t===TOP+'/state')onState(o);else if(t.startsWith(TOP+'/hei/'))onHello(t.slice(TOP.length+5),o)});
+    return c})}
+const nid=x=>IDS.includes(x)?x:null;
+const int5=x=>{x=Math.round(+x);return x>=0&&x<=5?x:0};
+function cleanSc(o,crit){if(!o||typeof o!=='object')return null;const r={};IDS.forEach(i=>{r[i]={};crit.forEach(([k])=>r[i][k]=int5(o[i]&&o[i][k]))});return r}
+function onState(o){if(typeof o.ts!=='number'||(L&&o.ts<=L.ts))return;const t=o.tm&&typeof o.tm==='object'?o.tm:null;
+  L={ts:o.ts,open:o.open===true,show:o.show!==false,r1:cleanSc(o.r1,C1),r2:cleanSc(o.r2,C2),w1:nid(o.w1),folk:nid(o.folk),w2:nid(o.w2),
+    st:Number.isInteger(o.st)&&o.st>=0&&o.st<ST.length?o.st:null,
+    tm:t?{mode:['run','pause','reset'].includes(t.mode)?t.mode:'reset',lab:LAB[t.lab]?t.lab:'p1',dur:+t.dur||0,left:+t.left||0,end:+t.end||0,ts:+t.ts||0}:null,
+    ov:o.ov&&['w1','w2','st'].includes(o.ov.k)?{k:o.ov.k,ts:+o.ov.ts||0}:null};
+  if(L.w2&&L.w2===L.w1)L.w2=null;
+  if(MODE==='p')applyState()}
+function onHello(id,o){if(!P[id]||typeof o.ts!=='number')return;seen[id]=o.ts;
+  $('#who').innerHTML=IDS.map(i=>{const on=seen[i]&&Date.now()-seen[i]<6*3600e3;return `<span style="margin-right:16px;white-space:nowrap"><span class="live ${on?'on':''}"></span>${P[i].n}${on?' kl. '+new Date(seen[i]).toLocaleTimeString('no',{hour:'2-digit',minute:'2-digit'}):''}</span>`}).join('')}
+function lastOf(s){return IDS.find(i=>i!==s.w1&&i!==s.w2)}
+function ovText(k,s,me){const others=IDS.filter(i=>i!==s.w1).map(i=>P[i].n).join(' og '),lo=lastOf(s);
+  if(k==='w1')return me===s.w1?['Runde 1 er avgjort','DU ER TRYGG','Du slipper reklameduellen. Len deg tilbake – du er meddommer med én bonusstemme.']:['Runde 1 er avgjort',P[s.w1].n.toUpperCase(),`er trygg og slipper reklameduellen. ${others} møtes i duellen.`];
+  if(k==='w2')return me===lo?['Reklameduellen er avgjort','DET BLE DEG','Du tapte duellen og må snurre straffehjulet. Dommeren er lei seg. Litt.']:['Reklameduellen er avgjort',P[lo].n.toUpperCase(),'tapte duellen og må snurre straffehjulet.'];
+  return ['Straffen for '+P[lo].n,ST[s.st][0].toUpperCase(),ST[s.st][1]]}
+function applyState(){const s=L;
+  if(s.tm&&s.tm.ts!==syTs){syTs=s.tm.ts;syDone=s.tm.mode!=='run'||s.tm.end<=Date.now()}drawSync();
+  if(s.open&&!S.p.op[cur])openEnv();
+  r2view();rLive();
+  if(s.ov&&s.ov.ts>lastOv){lastOv=s.ov.ts;const ok=(s.ov.k==='w1'&&s.w1)||(s.ov.k==='w2'&&s.w2)||(s.ov.k==='st'&&s.w2&&s.st!==null);
+    if(ok&&Date.now()-s.ov.ts<120000){const [t,b,x]=ovText(s.ov.k,s,cur);ov(t,b,x);beep();navigator.vibrate?.(200)}}}
+function drawSync(){const bar=$('#sync'),T=L&&L.tm;if(!T||T.mode==='reset'||(T.mode==='run'&&Date.now()-T.end>90000)||(T.mode==='pause'&&Date.now()-T.ts>3*3600e3)){bar.hidden=true;return}
+  const left=T.mode==='run'?Math.max(0,(T.end-Date.now())/1000):T.left;bar.hidden=false;$('#sy-l').textContent=LAB[T.lab];$('#sy-d').textContent=fmt(left);
+  $('#sy-s').textContent=T.mode==='pause'?'Pause':left<=0?'Tiden er ute!':'Dommerens klokke';bar.classList.toggle('done',T.mode==='run'&&left<=0);
+  if(T.mode==='run'&&left<=0&&!syDone){syDone=true;beep();navigator.vibrate?.([400,150,400])}}
+setInterval(()=>{if(MODE==='p')drawSync()},250);
+function r2view(){const safe=!!(L&&L.w1===cur),ul=!safe&&(!!S.p.ul[cur]||!!(L&&L.w1));$('#r2-safe').hidden=!safe;$('#r2-lock').hidden=ul||safe;$('#r2-open').hidden=!ul}
+function rLive(){const s=L,box=$('#lv');if(!s){box.innerHTML='<p>Venter på dommeren …</p>';return}
+  const row=(i,pts,tag)=>`<div class="lvrow ${i===cur?'me':''}"><b>${P[i].n}${i===cur?' (deg)':''}</b><span class="pts">${pts}</span>${tag?`<span class="tag">${tag}</span>`:'<span></span>'}</div>`;
+  const pts=(sc,crit,i,bonus)=>{if(!sc)return '–';const v=sum(sc[i],crit)+(bonus||0);return v?v:'–'};
+  let h='<h3>Runde 1: Punk-julelåt</h3>'+IDS.map(i=>row(i,pts(s.r1,C1,i),s.w1===i?'TRYGG':s.w1?'I DUELLEN':'')).join('');
+  if(s.w1){const F=IDS.filter(i=>i!==s.w1);h+='<h3>Reklameduellen</h3>'+F.map(i=>row(i,pts(s.r2,C2,i,s.folk===i?2:0),s.w2===i?'TRYGG':s.w2?'TAR STRAFFEN':s.folk===i?'+2 BONUS':'')).join('')}
+  if(s.w2&&s.st!==null)h+=`<div class="tema" style="margin-top:22px"><small>Straffen for ${P[lastOf(s)].n}</small><b>${ST[s.st][0]}</b></div><p style="font-size:18px">${ST[s.st][1]}</p>`;
+  if(!s.show)h+='<p class="small" style="margin-top:14px">Dommeren holder poengene hemmelige til slutt.</p>';
+  else if(!s.w1&&IDS.every(i=>!sum(s.r1?s.r1[i]:{},C1)))h+='<p class="small" style="margin-top:14px">Ingen poeng ennå. Dommeren ser deg.</p>';
+  box.innerHTML=h}
 
 /* ---------- views ---------- */
 function show(v){['land','p','adm'].forEach(x=>$('#v-'+x).hidden=x!==v);window.scrollTo(0,0)}
 function route(){stopBeat();const h=location.hash.slice(1);
-  if(P[h])participant(h);else if(h==='dommer')admin();else{show('land');$('#land-t').innerHTML=ransom('JULEGRUMS CUPEN');$('#land-env').innerHTML=envSVG('2026')}}
+  if(P[h])participant(h);else if(h==='dommer')admin();else{MODE=null;show('land');$('#land-t').innerHTML=ransom('JULEGRUMS CUPEN');$('#land-env').innerHTML=envSVG('2026')}}
 
 /* participant */
 let cur=null;
-function participant(id){cur=id;const p=P[id];show('p');listen();hello(id);
+function participant(id){cur=id;MODE='p';const p=P[id];show('p');net();hello();
   $('#p-t').innerHTML=ransom('JULEGRUMS CUPEN');$('#p-to').textContent='Til '+p.n;
   $('#p-env').innerHTML=envSVG(p.n.toUpperCase());
   $('#p-tema').textContent=p.tema;$('#p-gave').textContent=p.gave;
   $('#p-ord').innerHTML=p.ord.map(w=>`<span class="word">${w}</span>`).join('');
   const op=!!S.p.op[id];$('#p-hero').classList.toggle('open',op);$('#p-body').hidden=!op;$('#p-open').hidden=op;$('#p-intro').hidden=op;
-  const ul=!!S.p.ul[id];$('#r2-lock').hidden=ul;$('#r2-open').hidden=!ul;$('#r2-err').textContent=''}
+  r2view();rLive();$('#r2-err').textContent=''}
 $('#sync').addEventListener('click',ac);
-$('#p-open').addEventListener('click',()=>{ac();S.p.op[cur]=true;save();$('#p-hero').classList.add('open');$('#p-open').hidden=true;$('#p-intro').hidden=true;
-  setTimeout(()=>{$('#p-body').hidden=false;$('#r1').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},1100)});
+function openEnv(){if(S.p.op[cur]&&!$('#p-body').hidden)return;S.p.op[cur]=true;save();$('#p-hero').classList.add('open');$('#p-open').hidden=true;$('#p-intro').hidden=true;
+  setTimeout(()=>{$('#p-body').hidden=false;$('#r1').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},1100)}
+$('#p-open').addEventListener('click',()=>{ac();openEnv()});
 $('#beat').addEventListener('click',e=>{const b=e.currentTarget;if(beat){stopBeat();b.textContent='Spill beat';b.setAttribute('aria-pressed','false')}else if(startBeat()){b.textContent='Stopp beat';b.setAttribute('aria-pressed','true')}});
 $('#r2-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim().toUpperCase().replace(/\s+/g,'');
-  if(CODES.includes(v)){S.p.ul[cur]=true;save();$('#code').value='';participant(cur);$('#r2').scrollIntoView()}else $('#r2-err').textContent='Feil kodeord. Er du egentlig i duellen?'});
+  if(CODES.includes(v)){S.p.ul[cur]=true;save();$('#code').value='';r2view();$('#r2').scrollIntoView()}else $('#r2-err').textContent='Feil kodeord. Er du egentlig i duellen?'});
 
 /* admin */
 const sum=(o,c)=>c.reduce((s,[k])=>s+(o[k]||0),0);
@@ -437,8 +499,11 @@ function seg(k,id,crit){const sc=S.a[k][id];return crit.map(([c,l])=>`<div class
 function leaders(ids,score){const t=ids.map(score),m=Math.max(...t);return ids.filter((_,i)=>t[i]===m)}
 function last(){return IDS.find(i=>i!==S.a.w1&&i!==S.a.w2)}
 
-function admin(){show('adm');listen();$('#a-t').innerHTML=ransom('DOMMERBORD');if(!S.a.link&&/^https:/.test(location.href))S.a.link=location.href.split('#')[0];$('#lnk').value=S.a.link||'';drawWheel();rAdm();if(S.a.link)mkqr()}
+function admin(){MODE='adm';show('adm');net();restoreTm();pub();$('#a-t').innerHTML=ransom('DOMMERBORD');if(!S.a.link&&/^https:/.test(location.href))S.a.link=location.href.split('#')[0];$('#lnk').value=S.a.link||'';drawWheel();rAdm();if(S.a.link)mkqr()}
+function restoreTm(){const T=S.a.tm,t=tmGet('adm');if(T){t.dur=T.dur||600;t.lab=T.lab;t.left=T.mode==='run'?Math.max(0,(T.end-Date.now())/1000):T.mode==='reset'?t.dur:T.left;t.end=T.mode==='run'&&T.end>Date.now()?T.end:0}tmDraw('adm')}
 function rAdm(){const a=S.a,F=IDS.filter(i=>i!==a.w1);
+  $('#op-all').textContent=a.open?'Konvoluttene er åpnet ✓ (angre)':'Åpne konvoluttene for alle';$('#op-all').className=a.open?'':'hot';
+  $('#show').setAttribute('aria-pressed',String(a.show));$('#show').textContent=a.show?'Poeng vises live ✓':'Poeng er skjult';
   const r1full=IDS.every(i=>full(a.r1[i],C1)),r2full=a.w1&&F.every(i=>full(a.r2[i],C2));
   const st=[['Runde 1',!!a.w1],['Duell',!!a.w2],['Straff',a.st!==null]];const ni=st.findIndex(s=>!s[1]);
   $('#steps').innerHTML=st.map(([l,ok],i)=>`<li class="${ok?'ok':i===ni?'now':''}">${l}${ok?' – ferdig':''}</li>`).join('');
@@ -451,7 +516,7 @@ function rAdm(){const a=S.a,F=IDS.filter(i=>i!==a.w1);
   // R2
   if(!a.w1){$('#a-r2').innerHTML='<p>Kår vinneren av runde 1 først. Da dukker duellen opp her.</p>'}
   else{const tot=i=>sum(a.r2[i],C2)+(a.folk===i?2:0);const L2=r2full?leaders(F,tot):[];
-    $('#a-r2').innerHTML=`<div class="code">Si til ${F.map(i=>P[i].n).join(' og ')}: kodeordet er<b>SNØSLAPS</b></div>
+    $('#a-r2').innerHTML=`<div class="code">Duellen åpner seg av seg selv på telefonene til ${F.map(i=>P[i].n).join(' og ')}. Er noen frakoblet, er kodeordet<b>SNØSLAPS</b></div>
     <div class="cards">${F.map(id=>`<div class="card ${!a.w2&&L2.length===1&&L2[0]===id?'lead':''}"><div class="ch"><h3>${P[id].n}</h3><b class="tot">${tot(id)}</b></div>${seg('r2',id,C2)}${a.folk===id?'<span class="tag">+2 BONUS</span>':''}${a.w2===id?'<span class="tag">TRYGG</span>':''}${a.w2&&a.w2!==id?'<span class="tag">TAR STRAFFEN</span>':''}</div>`).join('')}</div>
     <p style="font-weight:800;margin-bottom:8px">Bonusstemme: ${P[a.w1].n} gir 2 poeng til</p>
     <div class="row" style="margin-bottom:22px">${F.map(id=>`<button data-act="folk" data-id="${id}" aria-pressed="${a.folk===id}">${P[id].n}</button>`).join('')}</div>
@@ -468,15 +533,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true
 
 $('#v-adm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=S.a,d=b.dataset;
   if(d.k){a[d.k][d.id][d.c]=+d.v}
-  else if(d.act==='w1'){a.w1=d.id;a.folk=null;a.w2=null;a.st=null;ov('Runde 1 er avgjort',P[d.id].n.toUpperCase(),'er trygg og slipper reklameduellen. Nå er du meddommer med én bonusstemme.')}
-  else if(d.act==='un1'){a.w1=null;a.folk=null;a.w2=null;a.st=null}
+  else if(d.act==='w1'){a.w1=d.id;a.folk=null;a.w2=null;a.st=null;a.ov={k:'w1',ts:Date.now()};ov(...ovText('w1',a,null))}
+  else if(d.act==='un1'){a.w1=null;a.folk=null;a.w2=null;a.st=null;a.ov=null}
   else if(d.act==='folk'){a.folk=a.folk===d.id?null:d.id}
   else if(d.act==='w2'){const F=IDS.filter(i=>i!==a.w1);const tot=i=>sum(a.r2[i],C2)+(a.folk===i?2:0);
     if(!F.every(i=>full(a.r2[i],C2))){$('#r2msg').textContent='Gi poeng i alle tre kategoriene først.';return}
     const L=leaders(F,tot);if(L.length>1){$('#r2msg').textContent='Helt likt! Bruk bonusstemmen, eller la dem rope slagordet sitt én gang til.';return}
-    a.w2=L[0];a.st=null;const lo=last();ov('Reklameduellen er avgjort',P[lo].n.toUpperCase(),`tapte duellen ${tot(lo)}–${tot(L[0])} og må snurre straffehjulet.`)}
-  else if(d.act==='un2'){a.w2=null;a.st=null}
-  else if(d.act==='unst'){a.st=null}
+    a.w2=L[0];a.st=null;a.ov={k:'w2',ts:Date.now()};const lo=last();ov('Reklameduellen er avgjort',P[lo].n.toUpperCase(),`tapte duellen ${tot(lo)}–${tot(L[0])} og må snurre straffehjulet.`)}
+  else if(d.act==='un2'){a.w2=null;a.st=null;a.ov=null}
+  else if(d.act==='unst'){a.st=null;a.ov=null}
+  else if(b.id==='op-all'){a.open=!a.open}
+  else if(b.id==='show'){a.show=!a.show}
   else return;
   save();rAdm()});
 
@@ -489,7 +556,7 @@ let spinning=false;
 $('#spin').addEventListener('click',()=>{if(spinning)return;spinning=true;const a=S.a,i=Math.floor(Math.random()*ST.length);
   const r=a.rot-(a.rot%360)+360*5+(360-(i*60+30))+(Math.random()*30-15);
   const g=$('#wg');g.classList.add('spin');a.rot=r;g.style.transform=`rotate(${r}deg)`;$('#spin').hidden=true;
-  setTimeout(()=>{g.classList.remove('spin');a.st=i;spinning=false;save();rAdm();ov('Straffen for '+P[last()].n,ST[i][0].toUpperCase(),ST[i][1])},3800)});
+  setTimeout(()=>{g.classList.remove('spin');a.st=i;a.ov={k:'st',ts:Date.now()};spinning=false;save();rAdm();ov('Straffen for '+P[last()].n,ST[i][0].toUpperCase(),ST[i][1])},3800)});
 
 function mkqr(){const raw=$('#lnk').value.trim().split('#')[0];S.a.link=raw;save();const box=$('#qrs');box.innerHTML='';
   if(!raw)return;if(typeof qrcode!=='function'){box.textContent='Klarte ikke å laste QR-biblioteket. Prøv å laste siden på nytt.';return}
@@ -502,7 +569,7 @@ $('#mkqr').addEventListener('click',mkqr);
 
 $('#rs1').addEventListener('click',()=>{$('#rs-c').hidden=false});
 $('#rs3').addEventListener('click',()=>{$('#rs-c').hidden=true});
-$('#rs2').addEventListener('click',()=>{const link=S.a.link;S.a=def().a;S.a.link=link;save();$('#rs-c').hidden=true;rAdm()});
+$('#rs2').addEventListener('click',()=>{const link=S.a.link;S.a=def().a;S.a.link=link;delete TM.adm;tmEl('adm').classList.remove('done');tmDraw('adm');save();$('#rs-c').hidden=true;rAdm()});
 
 /* boot */
 function start(d){let ls=null;try{ls=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
