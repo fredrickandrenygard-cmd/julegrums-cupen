@@ -72,8 +72,8 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 
 /* timer */
 .dig{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(56px,15vw,96px);line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 14px}
-.tm.done .dig{color:var(--red);animation:blink .5s steps(2) 6}
-.ash .tm.done .dig,.blkband .tm.done .dig{color:#ff4d5e}
+.tm.done .dig,.mirror.done .dig{color:var(--red);animation:blink .5s steps(2) 6}
+.ash .tm.done .dig,.blkband .tm.done .dig,.blkband .mirror.done .dig{color:#ff4d5e}
 @keyframes blink{50%{opacity:.15}}
 .pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .pre button{padding:6px 12px;min-height:44px;font-size:15px}
@@ -133,7 +133,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 #ov-b{font-size:clamp(40px,12vw,96px);line-height:1.15;margin-bottom:16px}
 #ov-s{font-size:clamp(18px,4vw,24px);max-width:none;margin:0 auto 24px}
 
-@media(prefers-reduced-motion:reduce){#flap,#letter,#wg.spin{transition:none}.tm.done .dig{animation:none}}
+@media(prefers-reduced-motion:reduce){#flap,#letter,#wg.spin{transition:none}.tm.done .dig,.mirror.done .dig{animation:none}}
 </style>
 </head>
 <body>
@@ -177,17 +177,17 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
         <p style="font-weight:800;margin-bottom:6px">Tvangsord: alle tre må med i låta</p>
         <div class="words" id="p-ord"></div>
         <ul class="rules">
-          <li>10 minutter forberedelse. Ingen hjelp fra de andre deltakerne.</li>
+          <li>10 minutter forberedelse. Dommeren starter klokka. Ingen hjelp fra de andre deltakerne.</li>
           <li>Maks 60 sekunder fremføring.</li>
           <li>Refrenget skal skrikes minst to ganger.</li>
           <li>Dommeren gir 1–5 poeng for energi, julegrums og punk-attitude.</li>
           <li>Vinneren er trygg og slipper runde 2. De to andre møtes i reklameduellen.</li>
         </ul>
         <div class="tools">
-          <div class="box tm" data-tm="p1" data-sec="600">
-            <b>Forberedelse</b>
+          <div class="box mirror" data-def="10:00" data-for="p1 l">
+            <b class="mlab">Forberedelse</b>
             <div class="dig">10:00</div>
-            <div class="row"><button class="hot" data-t="go">Start</button><button data-t="rs">Nullstill</button></div>
+            <p class="small mst" style="margin:0">Dommeren starter klokka.</p>
           </div>
           <div class="box">
             <b>Punk-beat</b>
@@ -221,10 +221,10 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
             <li>Dommeren gir 1–5 for overtalelse, humor og fremføring. Vinneren av runde 1 har én bonusstemme verdt 2 poeng.</li>
           </ul>
           <div class="tools">
-            <div class="box tm" data-tm="p2" data-sec="300">
-              <b>Forberedelse</b>
+            <div class="box mirror" data-def="5:00" data-for="p2 r">
+              <b class="mlab">Forberedelse</b>
               <div class="dig">5:00</div>
-              <div class="row"><button class="hot" data-t="go">Start</button><button data-t="rs">Nullstill</button></div>
+              <p class="small mst" style="margin:0">Dommeren starter klokka.</p>
             </div>
           </div>
         </div>
@@ -317,7 +317,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
   <section class="band blkband">
     <div class="wrap row">
       <button class="dark" id="rs1">Nullstill hele konkurransen</button>
-      <span id="rs-c" hidden class="row"><b>Sikker? Alle poeng slettes.</b><button class="hot" id="rs2">Ja, nullstill</button><button id="rs3">Avbryt</button></span>
+      <span id="rs-c" hidden class="row"><b>Sikker? Alle poeng slettes, og konvoluttene lukkes igjen på alle telefonene.</b><button class="hot" id="rs2">Ja, nullstill</button><button id="rs3">Avbryt</button></span>
     </div>
   </section>
 </main>
@@ -361,9 +361,9 @@ const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 let S;
 
-function def(){const r1={},r2={};IDS.forEach(i=>{r1[i]={e:0,j:0,p:0};r2[i]={o:0,h:0,f:0}});return{a:{r1,r2,w1:null,folk:null,w2:null,st:null,rot:0,link:'',tm:null,open:false,show:true,ov:null},p:{op:{},ul:{}}}}
+function def(){const r1={},r2={};IDS.forEach(i=>{r1[i]={e:0,j:0,p:0};r2[i]={o:0,h:0,f:0}});return{a:{r1,r2,w1:null,folk:null,w2:null,st:null,rot:0,link:'',tm:null,open:false,show:true,ov:null,rid:Math.random().toString(36).slice(2,10)},p:{op:{},ul:{}}}}
 function merge(x){const d=def();if(!x||typeof x!=='object'||!x.a)return d;const a=x.a,p=x.p||{};
-  d.a={...d.a,...a,r1:{...d.a.r1,...(a.r1||{})},r2:{...d.a.r2,...(a.r2||{})}};d.p={op:{...(p.op||{})},ul:{...(p.ul||{})}};return d}
+  d.a={...d.a,...a,r1:{...d.a.r1,...(a.r1||{})},r2:{...d.a.r2,...(a.r2||{})}};d.p={rid:typeof p.rid==='string'?p.rid:'',op:{...(p.op||{})},ul:{...(p.ul||{})}};return d}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(MODE==='adm')pub()}
 let MODE=null;
 
@@ -422,7 +422,7 @@ function netChanged(){const n=CL.filter(c=>c.connected).length;pill(n?'on':'off'
   $('#net').textContent=CL.map((c,i)=>'Server '+(i+1)+': '+(c.connected?'tilkoblet ✓':'ikke tilkoblet')).join(' · ')+(n?'':'. Sjekk nettet. Alt virker lokalt likevel.')}
 function pubAll(t,o){const m=JSON.stringify(o);CL.forEach(c=>{if(c.connected)c.publish(t,m,{qos:1,retain:true})})}
 function pub(){if(MODE!=='adm')return;const a=S.a;lastPub=Math.max(Date.now(),lastPub+1);
-  pubAll(TOP+'/state',{v:1,ts:lastPub,open:a.open,show:a.show,r1:a.show?a.r1:null,r2:a.show?a.r2:null,w1:a.w1,folk:a.folk,w2:a.w2,st:a.st,tm:a.tm,ov:a.ov})}
+  pubAll(TOP+'/state',{v:1,ts:lastPub,rid:a.rid,open:a.open,show:a.show,r1:a.show?a.r1:null,r2:a.show?a.r2:null,w1:a.w1,folk:a.folk,w2:a.w2,st:a.st,tm:a.tm,ov:a.ov})}
 function hello(){if(MODE==='p'&&cur)pubAll(TOP+'/hei/'+cur,{ts:Date.now()})}
 function net(){if(CL.length)return;if(typeof mqtt==='undefined'){pill('off','Ingen live-kobling');return}pill('','Kobler til …');
   CL=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'jgc'+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000,keepalive:30});
@@ -435,7 +435,7 @@ const nid=x=>IDS.includes(x)?x:null;
 const int5=x=>{x=Math.round(+x);return x>=0&&x<=5?x:0};
 function cleanSc(o,crit){if(!o||typeof o!=='object')return null;const r={};IDS.forEach(i=>{r[i]={};crit.forEach(([k])=>r[i][k]=int5(o[i]&&o[i][k]))});return r}
 function onState(o){if(typeof o.ts!=='number'||(L&&o.ts<=L.ts))return;const t=o.tm&&typeof o.tm==='object'?o.tm:null;
-  L={ts:o.ts,open:o.open===true,show:o.show!==false,r1:cleanSc(o.r1,C1),r2:cleanSc(o.r2,C2),w1:nid(o.w1),folk:nid(o.folk),w2:nid(o.w2),
+  L={ts:o.ts,rid:typeof o.rid==='string'?o.rid.slice(0,20):'',open:o.open===true,show:o.show!==false,r1:cleanSc(o.r1,C1),r2:cleanSc(o.r2,C2),w1:nid(o.w1),folk:nid(o.folk),w2:nid(o.w2),
     st:Number.isInteger(o.st)&&o.st>=0&&o.st<ST.length?o.st:null,
     tm:t?{mode:['run','pause','reset'].includes(t.mode)?t.mode:'reset',lab:LAB[t.lab]?t.lab:'p1',dur:+t.dur||0,left:+t.left||0,end:+t.end||0,ts:+t.ts||0}:null,
     ov:o.ov&&['w1','w2','st'].includes(o.ov.k)?{k:o.ov.k,ts:+o.ov.ts||0}:null};
@@ -449,13 +449,16 @@ function ovText(k,s,me){const others=IDS.filter(i=>i!==s.w1).map(i=>P[i].n).join
   if(k==='w2')return me===lo?['Reklameduellen er avgjort','DET BLE DEG','Du tapte duellen og må snurre straffehjulet. Dommeren er lei seg. Litt.']:['Reklameduellen er avgjort',P[lo].n.toUpperCase(),'tapte duellen og må snurre straffehjulet.'];
   return ['Straffen for '+P[lo].n,ST[s.st][0].toUpperCase(),ST[s.st][1]]}
 function applyState(){const s=L;
+  if(s.rid&&S.p.rid!==s.rid){if(S.p.rid&&!s.open)closeEnv();S.p.rid=s.rid;save()}
   if(s.tm&&s.tm.ts!==syTs){syTs=s.tm.ts;syDone=s.tm.mode!=='run'||s.tm.end<=Date.now()}drawSync();
   if(s.open&&!S.p.op[cur])openEnv();
   r2view();rLive();
   if(s.ov&&s.ov.ts>lastOv){lastOv=s.ov.ts;const ok=(s.ov.k==='w1'&&s.w1)||(s.ov.k==='w2'&&s.w2)||(s.ov.k==='st'&&s.w2&&s.st!==null);
     if(ok&&Date.now()-s.ov.ts<120000){const [t,b,x]=ovText(s.ov.k,s,cur);ov(t,b,x);beep();navigator.vibrate?.(200)}}}
-function drawSync(){const bar=$('#sync'),T=L&&L.tm;if(!T||T.mode==='reset'||(T.mode==='run'&&Date.now()-T.end>90000)||(T.mode==='pause'&&Date.now()-T.ts>3*3600e3)){bar.hidden=true;return}
-  const left=T.mode==='run'?Math.max(0,(T.end-Date.now())/1000):T.left;bar.hidden=false;$('#sy-l').textContent=LAB[T.lab];$('#sy-d').textContent=fmt(left);
+function mirrors(T,left){$$('.mirror').forEach(m=>{const on=!!T&&m.dataset.for.split(' ').includes(T.lab);m.querySelector('.mlab').textContent=on?LAB[T.lab]:'Forberedelse';m.querySelector('.dig').textContent=on?fmt(left):m.dataset.def;
+  m.querySelector('.mst').textContent=!on?'Dommeren starter klokka.':T.mode==='pause'?'Pause':left<=0?'Tiden er ute!':'Klokka går – styrt av dommeren';m.classList.toggle('done',on&&T.mode==='run'&&left<=0)})}
+function drawSync(){const bar=$('#sync'),T=L&&L.tm;if(!T||T.mode==='reset'||(T.mode==='run'&&Date.now()-T.end>90000)||(T.mode==='pause'&&Date.now()-T.ts>3*3600e3)){bar.hidden=true;mirrors(null);return}
+  const left=T.mode==='run'?Math.max(0,(T.end-Date.now())/1000):T.left;bar.hidden=false;mirrors(T,left);$('#sy-l').textContent=LAB[T.lab];$('#sy-d').textContent=fmt(left);
   $('#sy-s').textContent=T.mode==='pause'?'Pause':left<=0?'Tiden er ute!':'Dommerens klokke';bar.classList.toggle('done',T.mode==='run'&&left<=0);
   if(T.mode==='run'&&left<=0&&!syDone){syDone=true;beep();navigator.vibrate?.([400,150,400])}}
 setInterval(()=>{if(MODE==='p')drawSync()},250);
@@ -485,6 +488,8 @@ function participant(id){cur=id;MODE='p';const p=P[id];show('p');net();hello();
   const op=!!S.p.op[id];$('#p-hero').classList.toggle('open',op);$('#p-body').hidden=!op;$('#p-open').hidden=op;$('#p-intro').hidden=op;
   r2view();rLive();$('#r2-err').textContent=''}
 $('#sync').addEventListener('click',ac);
+function closeEnv(){S.p.op[cur]=false;S.p.ul[cur]=false;save();stopBeat();$('#beat').textContent='Spill beat';$('#beat').setAttribute('aria-pressed','false');
+  $('#p-hero').classList.remove('open');$('#p-body').hidden=true;$('#p-open').hidden=false;$('#p-intro').hidden=false;$('#ov').hidden=true;window.scrollTo(0,0)}
 function openEnv(){if(S.p.op[cur]&&!$('#p-body').hidden)return;S.p.op[cur]=true;save();$('#p-hero').classList.add('open');$('#p-open').hidden=true;$('#p-intro').hidden=true;
   setTimeout(()=>{$('#p-body').hidden=false;$('#r1').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},1100)}
 $('#p-open').addEventListener('click',()=>{ac();openEnv()});
