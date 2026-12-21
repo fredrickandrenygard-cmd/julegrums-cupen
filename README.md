@@ -1,4 +1,4 @@
-# Julegrums-cupen 2026
+# Juleslaget 2026
 
 Juleleken for julaften: punk-julelåt, reklameduell og straffehjul.
 

@@ -1,4 +1,4 @@
-"""Brettede A5-julekort (A4 liggende, tosidig, vend på kort kant) for Julegrums-cupen 2026."""
+"""Brettede A5-julekort (A4 liggende, tosidig, vend på kort kant) for Juleslaget 2026."""
 import math, random, os
 import qrcode
 from reportlab.pdfgen import canvas
@@ -158,12 +158,12 @@ def front(c, ox, f):
     c.saveState(); c.translate(CW / 2, 58 * mm); c.scale(1.32, 1.32); MOTIF[f['motif']](c); c.restoreState()
     tape(c, CW / 2, 33 * mm, CW - 20 * mm, 'IKKE ÅPNE FØR DOMMEREN SIER FRA', -4)
     pin(c, 26 * mm, 37 * mm, 1.3, -30)
-    col(c, RED); c.setFont('Black', 9); c.drawCentredString(CW / 2, 17 * mm, 'JULEGRUMS-CUPEN 2026')
+    col(c, RED); c.setFont('Black', 9); c.drawCentredString(CW / 2, 17 * mm, 'JULESLAGET 2026')
     c.restoreState()
 
 def back(c, ox):
     c.saveState(); c.translate(ox, 0)
-    ransom(c, 'JULEGRUMS', CW / 2, CH / 2 + 30 * mm, 20); ransom(c, 'CUPEN', CW / 2, CH / 2 + 15 * mm, 20)
+    ransom(c, 'JULESLAGET', CW / 2, CH / 2 + 30 * mm, 20); ransom(c, '2026', CW / 2, CH / 2 + 15 * mm, 20)
     col(c, BLK); c.setFont('Black', 14); c.drawCentredString(CW / 2, CH / 2 - 2 * mm, '3 deltakere · 3 runder · 1 taper')
     c.setFont('Arch', 12)
     for k, t in enumerate(['Inneholder: julegrums, punk og spor av verdighet.', 'Ingen angrerett. Ingen klagerett.', 'Dommerens ord er lov.']):
@@ -223,7 +223,7 @@ def fold_ticks(c):
     c.line(CW, PH - 6 * mm, CW, PH - 1 * mm); c.line(CW, 1 * mm, CW, 6 * mm); c.setDash()
 
 out = os.path.join(HERE, 'brettekort-A4-tosidig.pdf')
-c = canvas.Canvas(out, pagesize=(PW, PH)); c.setTitle('Julegrums-cupen 2026 – brettede julekort')
+c = canvas.Canvas(out, pagesize=(PW, PH)); c.setTitle('Juleslaget 2026 – brettede julekort')
 for f in FOLK:
     back(c, 0); front(c, CW, f); fold_ticks(c); c.showPage()      # outside
     inside_left(c, 0, f); inside_right(c, CW, f); c.showPage()     # inside

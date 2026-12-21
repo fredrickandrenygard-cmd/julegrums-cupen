@@ -60,7 +60,7 @@ def card(c,ox,oy,slug,name,msg):
     col(c,SNOW);c.setFont('ArchB',8.6);c.drawCentredString(W/2,qy-9.5*mm,'Skann når dommeren sier fra.')
     c.setFont('Arch',8);c.drawCentredString(W/2,qy-13.5*mm,'Ta med mobilen. La verdigheten ligge.')
     col(c,BLK);c.rect(0,0,W,11*mm,stroke=0,fill=1)
-    col(c,SNOW);c.setFont('Black',8.5);c.drawString(7*mm,4*mm,'JULEGRUMS-CUPEN 2026')
+    col(c,SNOW);c.setFont('Black',8.5);c.drawString(7*mm,4*mm,'JULESLAGET 2026')
     c.setFont('Arch',8.5);c.drawRightString(W-7*mm,4*mm,'– Dommeren')
     c.restoreState()
 def rules(c,ox,oy):
@@ -75,7 +75,7 @@ def rules(c,ox,oy):
     for l in simpleSplit('Vinneren av hver runde er trygg. Den som står igjen til slutt, snurrer straffehjulet. Dommerens ord er lov. Klaging gir minuspoeng.','Arch',9.2,W-22*mm):
         c.drawCentredString(W/2,yy,l);yy-=12.5
     col(c,RED);c.rect(0,0,W,11*mm,stroke=0,fill=1)
-    col(c,SNOW);c.setFont('Black',8.5);c.drawCentredString(W/2,4*mm,'JULEGRUMS-CUPEN 2026')
+    col(c,SNOW);c.setFont('Black',8.5);c.drawCentredString(W/2,4*mm,'JULESLAGET 2026')
     c.restoreState()
 def crop(c,x,y):
     c.setStrokeColorRGB(.5,.5,.5);c.setLineWidth(.4);L=4*mm;g=1.5*mm
@@ -85,13 +85,13 @@ def crop(c,x,y):
             c.line(X+sx*g,Y,X+sx*(g+L),Y);c.line(X,Y+sy*g,X,Y+sy*(g+L))
 out='./'
 # A6
-c=canvas.Canvas(out+'julekort-A6.pdf',pagesize=A6);c.setTitle('Julegrums-cupen 2026 – julekort')
+c=canvas.Canvas(out+'julekort-A6.pdf',pagesize=A6);c.setTitle('Juleslaget 2026 – julekort')
 for s,n,m in FOLK:card(c,0,0,s,n,m);c.showPage()
 rules(c,0,0);c.showPage();c.save()
 # A4 landscape, 2 per page
 from reportlab.lib.pagesizes import landscape
 PW,PH=landscape(A4)
-c=canvas.Canvas(out+'julekort-A4.pdf',pagesize=(PW,PH));c.setTitle('Julegrums-cupen 2026 – utskriftsark')
+c=canvas.Canvas(out+'julekort-A4.pdf',pagesize=(PW,PH));c.setTitle('Juleslaget 2026 – utskriftsark')
 items=[('c',*f) for f in FOLK]+[('r',)]
 gap=8*mm;mx=(PW-2*W-gap)/2;my=(PH-H)/2
 for i in range(0,4,2):
