@@ -233,10 +233,10 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
               <p class="small mst" style="margin:0">Dommeren starter klokka.</p>
             </div>
             <div class="box">
-              <b>Punkrock-komp</b>
+              <b>Komp: Oslo-rock, punkrock eller hardcore</b>
               <p class="small" style="margin:6px 0 14px">Firetelling, intro-riff, vers og refreng med forvrengte gitarer, bass og trommer. Skru volumet helt opp.</p>
-              <div class="row"><button class="hot" id="beat" aria-pressed="false">Spill</button><button id="bstyle">Bytt til Hardcore</button></div>
-              <p class="small" id="bstat" style="margin:12px 0 0;font-weight:800" aria-live="polite">Valgt: Punkrock · 176 BPM · intro, vers og refreng</p>
+              <div class="row"><button class="hot" id="beat" aria-pressed="false">Spill</button><button id="bstyle">Bytt til Punkrock</button></div>
+              <p class="small" id="bstat" style="margin:12px 0 0;font-weight:800" aria-live="polite">Valgt: Oslo-rock · 152 BPM · skittent riff, vers og refreng</p>
               <p class="small" style="margin:6px 0 0">iPhone: er det stille, slå av stillemodus-bryteren på siden av telefonen.</p>
             </div>
           </div>
@@ -252,7 +252,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
         <ul class="rules" id="p-st"></ul>
       </div>
     </section>
-    <section class="band red"><div class="wrap"><p style="margin:0;font-weight:800">Lykke til. Nissen ser deg. Og han er skuffet allerede.</p><p class="small" style="margin:8px 0 0;opacity:.7">Versjon 6</p></div></section>
+    <section class="band red"><div class="wrap"><p style="margin:0;font-weight:800">Lykke til. Nissen ser deg. Og han er skuffet allerede.</p><p class="small" style="margin:8px 0 0;opacity:.7">Versjon 7</p></div></section>
   </div>
 </main>
 
@@ -271,7 +271,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
       <h2>Styring</h2>
       <div class="row"><button class="hot" id="op-all">Åpne konvoluttene for alle</button><button id="show" aria-pressed="true">Vis poeng live</button></div>
       <p class="small" id="net" style="margin:14px 0 0">Kobler til …</p>
-      <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 6</p>
+      <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 7</p>
       <h3 style="margin-top:20px">Tilkoblet</h3>
       <p id="who">Ingen har åpnet siden sin ennå.</p>
     </div>
@@ -428,14 +428,19 @@ function bass(c,o,t,m){if(!curve){curve=new Float32Array(1024);for(let i=0;i<102
 /* punk band: count-in, drums, two distorted power-chord guitars, bass.
    punkrock: 176 bpm, intro riff, verse (palm-muted, E–B–C#–A) and chorus (open chords).
    hardcore: 212 bpm polka beat, E–G–A–B, all palm-muted. */
+/* oslo: skitten garasjerock-riff i E (E–G–A / E–D–A), vers med riff, refreng med åpne akkorder. Bar = 8 åttendeler; tall = slag, null = la klinge. */
+const _=null,R1=[40,_,40,40,43,_,45,_],R2=[40,_,40,40,38,_,45,43],Q1=[45,_,_,45,_,_,45,_],Q2=[40,_,_,40,_,_,40,_],Q3=[38,_,_,38,_,45,_,_],Q4=[40,_,_,40,_,_,40,40];
 const SONG={
-  punkrock:{name:'Punkrock',bpm:176,drive:14,intro:2,sec:[{bars:8,ch:[40,40,47,47,49,49,45,45],open:false},{bars:8,ch:[45,47,40,40,45,47,49,47],open:true}]},
-  hardcore:{name:'Hardcore',bpm:212,drive:28,intro:0,sec:[{bars:4,ch:[40,43,45,47],open:false}]}};
+  oslo:{name:'Oslo-rock',gain:.74,desc:'skittent riff, vers og refreng',bpm:152,drive:8,lp:4400,introBars:[R1,R2],sec:[
+    {bars:8,ch:[R1,R2,R1,R2,R1,R2,[45,_,_,_,47,_,_,_],[47,47,47,47,47,47,47,47]],open:false},
+    {bars:8,ch:[Q1,Q2,Q3,Q4,Q1,Q2,Q3,[47,_,_,_,47,47,47,47]],open:true}]},
+  punkrock:{name:'Punkrock',desc:'intro, vers og refreng',bpm:176,drive:14,intro:2,sec:[{bars:8,ch:[40,40,47,47,49,49,45,45],open:false},{bars:8,ch:[45,47,40,40,45,47,49,47],open:true}]},
+  hardcore:{name:'Hardcore',desc:'full fart, ingen nåde',bpm:212,drive:28,intro:0,sec:[{bars:4,ch:[40,43,45,47],open:false}]}};
 const RIFF=[64,64,67,69,71,69,67,64];
-let bstyle='punkrock';
+const STYLES=['oslo','punkrock','hardcore'];let bstyle='oslo';
 function hard(k){const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n/2)-1;c[i]=Math.tanh(x*k)}return c}
-function guitarChain(c,out,pan,k){const pre=c.createGain(),sh=c.createWaveShaper(),mid=c.createBiquadFilter(),lp=c.createBiquadFilter(),hp=c.createBiquadFilter(),g=c.createGain();
-  pre.gain.value=2.2;sh.curve=hard(k);sh.oversample='4x';hp.type='highpass';hp.frequency.value=100;mid.type='peaking';mid.frequency.value=1100;mid.Q.value=.8;mid.gain.value=5;lp.type='lowpass';lp.frequency.value=k>20?3800:3300;g.gain.value=.16;
+function guitarChain(c,out,pan,k,lpf){const pre=c.createGain(),sh=c.createWaveShaper(),mid=c.createBiquadFilter(),lp=c.createBiquadFilter(),hp=c.createBiquadFilter(),g=c.createGain();
+  pre.gain.value=2.2;sh.curve=hard(k);sh.oversample='4x';hp.type='highpass';hp.frequency.value=100;mid.type='peaking';mid.frequency.value=lpf?800:1100;mid.Q.value=.8;mid.gain.value=5;lp.type='lowpass';lp.frequency.value=lpf||(k>20?3800:3300);g.gain.value=.16;
   pre.connect(sh).connect(hp).connect(mid).connect(lp).connect(g);
   if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p).connect(out)}else g.connect(out);return pre}
 function chord(c,inp,t,root,len,mute,det,ivs){const f=440*2**((root+12-69)/12),g=c.createGain();
@@ -448,15 +453,16 @@ function tom(c,o,t,hz){const s=c.createOscillator(),g=c.createGain();s.frequency
 function stick(c,o,t){const s=c.createOscillator(),g=c.createGain();s.type='square';s.frequency.value=1800;env(c,g,t,.25,.03);s.connect(g).connect(o);s.start(t);s.stop(t+.05)}
 function snare2(c,o,t,v){const n=noise(c),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=2200;f.Q.value=.7;env(c,g,t,.8*v,.18);n.connect(f).connect(g).connect(o);n.start(t);n.stop(t+.22);
   const s=c.createOscillator(),g2=c.createGain();s.type='triangle';s.frequency.setValueAtTime(240,t);s.frequency.exponentialRampToValueAtTime(160,t+.08);env(c,g2,t,.45*v,.09);s.connect(g2).connect(o);s.start(t);s.stop(t+.1)}
-function where(S,pos){if(pos<S.intro*8)return{intro:true,bar:Math.floor(pos/8),b:pos%8};
-  const loop=S.sec.reduce((n,x)=>n+x.bars*8,0);let p=(pos-S.intro*8)%loop;
+function where(S,pos){const ni=S.introBars?S.introBars.length:S.intro;if(pos<ni*8)return{intro:true,bar:Math.floor(pos/8),b:pos%8};
+  const loop=S.sec.reduce((n,x)=>n+x.bars*8,0);let p=(pos-ni*8)%loop;
   for(const x of S.sec){if(p<x.bars*8){const bar=Math.floor(p/8);return{sec:x,bar,b:p%8,first:bar===0&&p%8===0,last:bar===x.bars-1}}p-=x.bars*8}}
-function startBeat(){const c=ac();if(!c)return false;const S=SONG[bstyle];const m=c.createGain();m.gain.value=.62;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;m.connect(cp).connect(c.destination);
-  const gL=guitarChain(c,m,-.7,S.drive),gR=guitarChain(c,m,.7,S.drive),st=60/S.bpm/2;let step=-8,next=c.currentTime+.08;
+function startBeat(){const c=ac();if(!c)return false;const S=SONG[bstyle];const m=c.createGain();m.gain.value=S.gain||.62;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;m.connect(cp).connect(c.destination);
+  const gL=guitarChain(c,m,-.7,S.drive,S.lp),gR=guitarChain(c,m,.7,S.drive,S.lp),st=60/S.bpm/2;let step=-8,next=c.currentTime+.08;
   const both=(t,root,len,mute,ivs)=>{chord(c,gL,t,root,len,mute,-7,ivs);chord(c,gR,t+.012,root,len,mute,7,ivs)};
   const id=setInterval(()=>{while(next<c.currentTime+.15){const t=next;
     if(step<0){if(step%2===0)stick(c,m,t)}
     else{const w=where(S,step),b=w.b;
+      if(S.introBars||Array.isArray(w.sec&&w.sec.ch[w.bar])){riffStep(w,b,t);next+=st;step++;continue}
       if(w.intro){// bar 0: riff alone; bar 1: riff + drum build-up
         chord(c,gL,t,RIFF[b]-12,.16,false,0,[1]);chord(c,gR,t+.012,RIFF[b]-12,.16,false,5,[1]);
         if(w.bar===1){snare2(c,m,t,.3+b*.09);if(b%2===0)kick(c,m,t)}}
@@ -468,7 +474,21 @@ function startBeat(){const c=ac();if(!c)return false;const S=SONG[bstyle];const 
         if(fill){const k=b-4;[0,.5].forEach((d,j)=>{const tt=t+d*st;if(bstyle==='punkrock'&&k>=2)tom(c,m,tt,j?110:150);else snare2(c,m,tt,.5+.12*(k*2+j))})}
         const acc=b===0;both(t,root,acc?.4:open?.22:.13,!open&&!acc);bass(c,m,t,root)}}
     next+=st;step++}},25);
+  let root=40;
+  function ring(bar,b){let n=1;while(b+n<8&&bar[b+n]===null)n++;return n}
+  function riffStep(w,b,t){const bar=w.intro?S.introBars[w.bar]:w.sec.ch[w.bar],open=!w.intro&&w.sec.open,hit=bar[b];
+    if(hit!==null){root=hit;const n=ring(bar,b),len=n*st*.92;both(t,hit,Math.max(len,.12),n===1&&!open&&b!==0)}
+    if(w.intro){if(w.bar===1){snare2(c,m,t,.3+b*.09);if(b%2===0)kick(c,m,t)}if(w.bar===1)bass(c,m,t,root);return}
+    const fill=w.last&&b>=4;if(w.first||(open&&b===0&&w.bar%4===0))crash(c,m,t);
+    if(b===0||b===4||(!open&&b===5)||(open&&b===3))kick(c,m,t);
+    if(!fill&&(b===2||b===6))snare2(c,m,t,1);
+    if(open){if(b%2===0)ohat(c,m,t);else hat(c,m,t,.05)}else hat(c,m,t,b%2?.05:.1);
+    tamb(c,m,t,b%2?.09:.05);
+    if(fill&&!(w.sec.ch[w.bar].every(x=>x!==null))){const k=b-4;[0,.5].forEach((d,j)=>{const tt=t+d*st;k>=2?tom(c,m,tt,j?100:140):snare2(c,m,tt,.45+.12*(k*2+j))})}
+    else if(fill)snare2(c,m,t,.5+.12*(b-4));
+    bass(c,m,t,root)}
   beat={id,m};return true}
+function tamb(c,o,t,v){const n=noise(c),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=9000;f.Q.value=1.2;env(c,g,t,v,.07);n.connect(f).connect(g).connect(o);n.start(t);n.stop(t+.09)}
 function stopBeat(){if(beat){clearInterval(beat.id);beat.m.gain.setTargetAtTime(0,ctx.currentTime,.03);beat=null}}
 function beep(){const c=ctx;if(!c)return;[0,.28,.56].forEach((d,i)=>{const t=c.currentTime+d,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=i===2?1320:880;env(c,g,t,.2,.22);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.24)})}
 
@@ -568,10 +588,11 @@ function closeEnv(){S.p.op[cur]=false;S.p.ul[cur]=false;save();stopBeat();beatUI
 function openEnv(){const stamp=L&&L.rid?L.rid:'?';if(S.p.op[cur]&&!$('#p-body').hidden){if(S.p.op[cur]!==stamp&&stamp!=='?'){S.p.op[cur]=stamp;save()}return}S.p.op[cur]=stamp;save();$('#p-hero').classList.add('open');$('#p-open').hidden=true;$('#p-intro').hidden=true;
   setTimeout(()=>{$('#p-body').hidden=false;$('#r1').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},1100)}
 $('#p-open').addEventListener('click',()=>{ac();openEnv()});
-function beatUI(){const S=SONG[bstyle];$('#bstyle').textContent='Bytt til '+(bstyle==='punkrock'?'Hardcore':'Punkrock');
-  $('#bstat').textContent=(beat?'Spiller nå: ':'Valgt: ')+S.name+' · '+S.bpm+' BPM'+(bstyle==='punkrock'?' · intro, vers og refreng':' · full fart, ingen nåde');
+const nextStyle=()=>STYLES[(STYLES.indexOf(bstyle)+1)%STYLES.length];
+function beatUI(){const S=SONG[bstyle];$('#bstyle').textContent='Bytt til '+SONG[nextStyle()].name;
+  $('#bstat').textContent=(beat?'Spiller nå: ':'Valgt: ')+S.name+' · '+S.bpm+' BPM · '+S.desc;
   $('#beat').textContent=beat?'Stopp':'Spill';$('#beat').setAttribute('aria-pressed',String(!!beat))}
-$('#bstyle').addEventListener('click',()=>{bstyle=bstyle==='punkrock'?'hardcore':'punkrock';if(beat){stopBeat();startBeat()}beatUI()});
+$('#bstyle').addEventListener('click',()=>{bstyle=nextStyle();if(beat){stopBeat();startBeat()}beatUI()});
 $('#beat').addEventListener('click',()=>{if(beat)stopBeat();else if(!startBeat())$('#bstat').textContent='Denne nettleseren kan ikke spille lyd.';beatUI()});
 $('#r2-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim().toUpperCase().replace(/\s+/g,'');
   if(CODES.includes(v)){S.p.ul[cur]=true;S.p.ulr=S.p.ulr||{};S.p.ulr[cur]=L&&L.rid?L.rid:'';save();$('#code').value='';r2view();$('#r2').scrollIntoView()}else $('#r2-err').textContent='Feil kodeord. Er du egentlig i duellen?'});
