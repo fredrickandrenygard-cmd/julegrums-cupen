@@ -127,6 +127,11 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 .lvrow .pts{font-family:'Archivo Black',Impact,sans-serif;font-size:28px;line-height:1}
 .lvrow.me b{color:var(--red)}.lvrow .tag{margin:0}
 .lv h3{margin:22px 0 4px}
+.flau{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-weight:800;margin:-4px 0 18px}
+.flau span{margin-right:4px}.flau b{margin-left:6px}
+.flau i{display:inline-block;width:24px;height:14px;border:2px solid currentColor;transform:skewX(-18deg)}
+.flau i.on{background:var(--red);border-color:var(--red)}
+.paper .flau i.on{background:var(--red)}
 #v-adm.syncing button{opacity:.45;cursor:wait}
 #v-adm.syncing::before{content:"Henter konkurransen fra serveren …";position:fixed;top:0;left:0;right:0;z-index:45;background:var(--blk);color:var(--snow);text-align:center;padding:10px;font-weight:800}
 #ov{position:fixed;inset:0;z-index:50;background:var(--red);color:var(--snow);display:grid;place-items:center;padding:24px;text-align:center;overflow:auto}
@@ -173,28 +178,23 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
     <section class="band paper" id="live"><div class="wrap lv"><h2>Live fra dommerbordet</h2><div id="lv"><p>Venter på dommeren …</p></div></div></section>
     <section class="band blkband" id="r1">
       <div class="wrap">
-        <h2>Runde 1: Punk-julelåt</h2>
-        <p style="font-size:18px">Lag din egen punklåt om julegrums. Rå, sint og kort. Ingen pent synging.</p>
-        <div class="tema"><small>Ditt tema</small><b id="p-tema"></b></div>
-        <p style="font-weight:800;margin-bottom:6px">Tvangsord: alle tre må med i låta</p>
-        <div class="words" id="p-ord"></div>
+        <h2>Runde 1: Reklamen</h2>
+        <div class="flau" aria-label="Flauhetsnivå 3 av 5"><span>Flauhetsnivå</span><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><b>3/5</b></div>
+        <p style="font-size:18px">Lag en 30–45 sekunders TV-reklame for verdens verste julegave. Selg den som om livet ditt avhenger av det.</p>
+        <div class="tema"><small>Produktet ditt</small><b id="p-gave"></b></div>
         <ul class="rules">
-          <li>10 minutter forberedelse. Dommeren starter klokka. Ingen hjelp fra de andre deltakerne.</li>
-          <li>Maks 60 sekunder fremføring.</li>
-          <li>Refrenget skal skrikes minst to ganger.</li>
-          <li>Dommeren gir 1–5 poeng for energi, julegrums og punk-attitude.</li>
-          <li>Vinneren er trygg og slipper runde 2. De to andre møtes i reklameduellen.</li>
+          <li>5 minutter forberedelse. Dommeren starter klokka. Ingen hjelp fra de andre.</li>
+          <li>Reklamen fremføres stående, foran alle.</li>
+          <li>Den må ha et slagord, en fornøyd «kunde» og en pris.</li>
+          <li>Du må synge en jingle om produktet – minst to linjer.</li>
+          <li>Avslutt med «Tilbudet gjelder kun i kveld!»</li>
+          <li>Dommeren gir 1–5 for overtalelse, humor og fremføring. Vinneren er trygg og slipper punk-duellen.</li>
         </ul>
         <div class="tools">
-          <div class="box mirror" data-def="10:00" data-for="p1 l">
+          <div class="box mirror" data-def="5:00" data-for="p2 r">
             <b class="mlab">Forberedelse</b>
-            <div class="dig">10:00</div>
+            <div class="dig">5:00</div>
             <p class="small mst" style="margin:0">Dommeren starter klokka.</p>
-          </div>
-          <div class="box">
-            <b>Punk-beat</b>
-            <p class="small" style="margin:6px 0 14px">180 slag i minuttet, trommer og forvrengt bass. Skru opp volumet og legg telefonen på bordet.</p>
-            <button class="hot" id="beat" aria-pressed="false">Spill beat</button>
           </div>
         </div>
       </div>
@@ -202,7 +202,8 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 
     <section class="band paper" id="r2">
       <div class="wrap">
-        <h2>Runde 2: Reklameduellen</h2>
+        <h2>Runde 2: Punk-duellen</h2>
+        <div class="flau" aria-label="Flauhetsnivå 4 av 5"><span>Flauhetsnivå</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><b>4/5</b></div>
         <div id="r2-lock" class="lock">
           <p>Låst. Åpner seg av seg selv for de to som skal i duellen. Ikke koblet til? Dommeren kan gi dere kodeordet.</p>
           <form id="r2-form" class="lock">
@@ -212,27 +213,44 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
             <div class="err" id="r2-err" role="status"></div>
           </form>
         </div>
-        <div id="r2-safe" hidden><div class="tema"><small>Du vant runde 1</small><b>Du er trygg!</b></div><p style="font-size:18px">Len deg tilbake. Du er meddommer og har én bonusstemme verdt 2 poeng i duellen.</p></div>
+        <div id="r2-safe" hidden><div class="tema"><small>Du vant reklamen</small><b>Du er trygg!</b></div><p style="font-size:18px">Len deg tilbake og nyt det. Du er meddommer og har én bonusstemme verdt 2 poeng i punk-duellen.</p></div>
         <div id="r2-open" hidden>
-          <p style="font-size:18px">Lag en 30–45 sekunders TV-reklame for verdens verste julegave. Selg den som om livet ditt avhenger av det. Det gjør det nesten: taperen tar straffen.</p>
-          <div class="tema"><small>Produktet ditt</small><b id="p-gave"></b></div>
+          <p style="font-size:18px">Lag din egen punklåt om julegrums. Rå, sint og kort. Ingen pent synging.</p>
+          <div class="tema"><small>Ditt tema</small><b id="p-tema"></b></div>
+          <p style="font-weight:800;margin-bottom:6px">Tvangsord: alle tre må med i låta</p>
+          <div class="words" id="p-ord"></div>
           <ul class="rules">
-            <li>5 minutter forberedelse.</li>
-            <li>Reklamen må ha et slagord, en fornøyd «kunde» og en pris.</li>
-            <li>Avslutt med «Tilbudet gjelder kun i kveld!»</li>
-            <li>Dommeren gir 1–5 for overtalelse, humor og fremføring. Vinneren av runde 1 har én bonusstemme verdt 2 poeng.</li>
+            <li>10 minutter forberedelse. Dommeren starter klokka.</li>
+            <li>Maks 60 sekunder fremføring – stående på en stol eller midt på gulvet, med nisselue.</li>
+            <li>Refrenget skrikes minst to ganger, og du headbanger gjennom hele refrenget.</li>
+            <li>Avslutt med luftgitarsolo på knærne.</li>
+            <li>Dommeren gir 1–5 for energi, julegrums og punk-attitude. Vinneren av reklamen har en bonusstemme verdt 2 poeng. Taperen snurrer straffehjulet.</li>
           </ul>
           <div class="tools">
-            <div class="box mirror" data-def="5:00" data-for="p2 r">
+            <div class="box mirror" data-def="10:00" data-for="p1 l">
               <b class="mlab">Forberedelse</b>
-              <div class="dig">5:00</div>
+              <div class="dig">10:00</div>
               <p class="small mst" style="margin:0">Dommeren starter klokka.</p>
+            </div>
+            <div class="box">
+              <b>Punk-beat</b>
+              <p class="small" style="margin:6px 0 14px">200 slag i minuttet: firetelling, trommer, forvrengte powerchords og bass. Skru volumet helt opp.</p>
+              <div class="row"><button class="hot" id="beat" aria-pressed="false">Spill beat</button><button id="bstyle">Stil: Ramones</button></div>
             </div>
           </div>
         </div>
       </div>
     </section>
-    <section class="band red"><div class="wrap"><p style="margin:0;font-weight:800">Lykke til. Nissen ser deg. Og han er skuffet allerede.</p><p class="small" style="margin:8px 0 0;opacity:.7">Versjon 4</p></div></section>
+
+    <section class="band blkband" id="r3">
+      <div class="wrap">
+        <h2>Runde 3: Straffehjulet</h2>
+        <div class="flau" aria-label="Flauhetsnivå 5 av 5"><span>Flauhetsnivå</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><b>5/5</b></div>
+        <p style="font-size:18px">Taperen av punk-duellen snurrer hjulet. Dette er det som venter:</p>
+        <ul class="rules" id="p-st"></ul>
+      </div>
+    </section>
+    <section class="band red"><div class="wrap"><p style="margin:0;font-weight:800">Lykke til. Nissen ser deg. Og han er skuffet allerede.</p><p class="small" style="margin:8px 0 0;opacity:.7">Versjon 5</p></div></section>
   </div>
 </main>
 
@@ -241,7 +259,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
   <section class="band red">
     <div class="wrap">
       <div class="ransom" id="a-t"></div>
-      <p style="font-size:18px;margin:0">Vinneren av hver runde er trygg. Den som står igjen til slutt, snurrer straffehjulet.</p>
+      <p style="font-size:18px;margin:0">Reklamen (3/5) → punk-duellen (4/5) → straffehjulet (5/5). Vinneren av hver runde er trygg.</p>
       <ol class="steps" id="steps"></ol>
     </div>
   </section>
@@ -251,7 +269,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
       <h2>Styring</h2>
       <div class="row"><button class="hot" id="op-all">Åpne konvoluttene for alle</button><button id="show" aria-pressed="true">Vis poeng live</button></div>
       <p class="small" id="net" style="margin:14px 0 0">Kobler til …</p>
-      <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 4</p>
+      <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 5</p>
       <h3 style="margin-top:20px">Tilkoblet</h3>
       <p id="who">Ingen har åpnet siden sin ennå.</p>
     </div>
@@ -260,14 +278,14 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
   <section class="band ash">
     <div class="wrap">
       <h2>Stoppeklokke</h2>
-      <div class="box tm" data-tm="adm" data-sec="600" style="max-width:520px">
+      <div class="box tm" data-tm="adm" data-sec="300" style="max-width:520px">
         <div class="pre">
-          <button data-pre="600" data-lab="p1">Låt-forberedelse 10:00</button>
-          <button data-pre="60" data-lab="l">Låt 1:00</button>
           <button data-pre="300" data-lab="p2">Reklame-forb. 5:00</button>
           <button data-pre="45" data-lab="r">Reklame 0:45</button>
+          <button data-pre="600" data-lab="p1">Låt-forb. 10:00</button>
+          <button data-pre="60" data-lab="l">Låt 1:00</button>
         </div>
-        <div class="dig">10:00</div>
+        <div class="dig">5:00</div>
         <div class="row"><button class="hot" data-t="go">Start</button><button data-t="rs">Nullstill</button></div>
         <p class="small" style="margin:14px 0 0">Start, pause og nullstill vises på alle telefonene.</p>
       </div>
@@ -276,8 +294,8 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 
   <section class="band blkband">
     <div class="wrap">
-      <h2>Runde 1: Punk-julelåt</h2>
-      <p>Energi, julegrums og punk-attitude, 1–5 hver. Høyest sum er trygg.</p>
+      <h2>Runde 1: Reklamen</h2>
+      <p>Overtalelse, humor og fremføring, 1–5 hver. Høyest sum er trygg.</p>
       <div class="cards" id="a-r1"></div>
       <div id="a-r1n"></div>
     </div>
@@ -285,7 +303,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 
   <section class="band paper">
     <div class="wrap">
-      <h2>Runde 2: Reklameduellen</h2>
+      <h2>Runde 2: Punk-duellen</h2>
       <div id="a-r2"></div>
     </div>
   </section>
@@ -293,7 +311,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
   <section class="band red">
     <div class="wrap">
       <h2>Straffehjulet</h2>
-      <p id="sh-lock">Hjulet låses opp når reklameduellen er avgjort.</p>
+      <p id="sh-lock">Hjulet låses opp når punk-duellen er avgjort.</p>
       <div class="wheelwrap" id="sh" hidden>
         <svg id="wheel" viewBox="-160 -170 320 330" role="img" aria-label="Straffehjul"><g id="wg"></g><path d="M-14 -166 L14 -166 L0 -138 Z" fill="#151012" stroke="#f6f1e7" stroke-width="3"/></svg>
         <div>
@@ -345,16 +363,16 @@ const P={
   anita:{n:'Anita',tema:'Det er alltid du som gjør alt arbeidet',ord:['oppvask','stress','kakesort nr. 7'],gave:'Et helt års forbruk av glitter, levert løst i en konvolutt'}
 };
 const IDS=['natalie','jim','anita'];
-const C1=[['e','Energi'],['j','Julegrums'],['p','Punk-attitude']];
-const C2=[['o','Overtalelse'],['h','Humor'],['f','Fremføring']];
+const C1=[['o','Overtalelse'],['h','Humor'],['f','Fremføring']];
+const C2=[['e','Energi'],['j','Julegrums'],['p','Punk-attitude']];
 const CODES=['SNØSLAPS','SNOSLAPS'];
 const ST=[
-  ['Opera','Fremfør punklåta di én gang til – som operasanger, stående på en stol.'],
-  ['Musevisa','Dans «Musevisa» alene, med alle armbevegelsene, mens resten klapper takten.'],
-  ['Catwalk','Gå catwalk gjennom stua med juleduken som kappe. To runder, med posering i hver ende.'],
-  ['Takketale','Hold en ett-minutts takketale til vinneren. Rørt. Med falske tårer.'],
-  ['Ho ho ho','Start hver eneste setning med «Ho ho ho!» resten av kvelden, eller til kl. 22.'],
-  ['Glade jul','Skrik «Glade jul» som punk, med nisselue på og luftgitar. Hele første vers.']
+  ['Smaksprøve','Nissens smaksprøve: én teskje av en blanding dommeren lager av sennep, tyttebær, kaviar og sylteagurk. Svelg. Smil. Si «nydelig».'],
+  ['Trappa','Gå ut på trappa og skrik «Glade jul» som punk – hele første vers, så høyt at naboene hører det.'],
+  ['Videoring','Ring en slektning dommeren velger på video og fremfør punklåta di for dem. Ingen forklaring på forhånd.'],
+  ['Isbiter','Hold en isbit i hver hånd i 60 sekunder mens du synger «Musevisa». Slipper du, starter klokka på nytt.'],
+  ['Tjener','Du er nissens tjener resten av kvelden: du serverer alle, rydder bordet og svarer «Ja, mester» når noen sier navnet ditt.'],
+  ['Solodans','60 sekunders solodans midt i stua til en sang de andre velger. Dommeren filmer, videoen vises én gang på TV-en – og slettes mens alle ser på.']
 ];
 const K='julegrums26';
 const LAB={p1:'Låt-forberedelse',l:'Fremføring av låt',p2:'Reklame-forberedelse',r:'Reklamen'};
@@ -364,10 +382,12 @@ const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 let S;
 
-function def(){const r1={},r2={};IDS.forEach(i=>{r1[i]={e:0,j:0,p:0};r2[i]={o:0,h:0,f:0}});return{a:{r1,r2,w1:null,folk:null,w2:null,st:null,rot:0,link:'',tm:null,open:false,show:true,ov:null,rid:Math.random().toString(36).slice(2,10)},p:{op:{},ul:{},ulr:{}}}}
+function def(){const r1={},r2={};IDS.forEach(i=>{r1[i]={o:0,h:0,f:0};r2[i]={e:0,j:0,p:0}});return{a:{r1,r2,w1:null,folk:null,w2:null,st:null,rot:0,link:'',tm:null,open:false,show:true,ov:null,rid:Math.random().toString(36).slice(2,10)},p:{op:{},ul:{},ulr:{}}}}
 function merge(x){const d=def();if(!x||typeof x!=='object'||!x.a)return d;const a=x.a,p=x.p||{};
   d.a={...d.a,...a,r1:{...d.a.r1,...(a.r1||{})},r2:{...d.a.r2,...(a.r2||{})}};d.p={op:{...(p.op||{})},ul:{...(p.ul||{})},ulr:{...(p.ulr||{})}};return d}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(MODE==='adm')pub()}
+function store(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function save(){store();if(MODE==='adm')pub()}
+function commit(){S.a.cts=Math.max(Date.now(),(S.a.cts||0)+1);save()}
 let MODE=null;
 
 function ransom(t){let k=0;return t.split(' ').map(w=>`<span style="white-space:nowrap">${[...w].map(c=>`<span class="rn r${(k++*3)%5}">${c}</span>`).join('')}</span>`).join('<span class="sp"></span> ')}
@@ -397,10 +417,34 @@ function hat(c,o,t,v){const n=noise(c),f=c.createBiquadFilter(),g=c.createGain()
 function bass(c,o,t,m){if(!curve){curve=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;curve[i]=(31*x)/(1+30*Math.abs(x))}}
   const f=440*2**((m-69)/12),w=c.createWaveShaper(),lp=c.createBiquadFilter(),g=c.createGain();w.curve=curve;lp.type='lowpass';lp.frequency.value=1600;env(c,g,t,.16,.15);
   [0,7].forEach(d=>{const s=c.createOscillator();s.type='sawtooth';s.frequency.value=f;s.detune.value=d;s.connect(w);s.start(t);s.stop(t+.17)});w.connect(lp).connect(g).connect(o)}
-const RIFF=[40,40,40,40,40,40,40,40, 40,40,40,40,40,40,43,43, 45,45,45,45,45,45,45,45, 47,47,47,47,45,45,43,43];
-function startBeat(){const c=ac();if(!c)return false;const m=c.createGain();m.gain.value=.75;const cp=c.createDynamicsCompressor();m.connect(cp).connect(c.destination);
-  const st=60/180/2;let step=0,next=c.currentTime+.06;
-  const id=setInterval(()=>{while(next<c.currentTime+.12){const s=step%32,b=s%8;if(b===0||b===4||(b===5&&s>=24))kick(c,m,next);if(b===2||b===6)snare(c,m,next);hat(c,m,next,b%2?.08:.16);bass(c,m,next,RIFF[s]);next+=st;step++}},25);
+/* punk band: count-in, drums, two distorted power-chord guitars, bass. 200 bpm, I–IV–V in E */
+const BPM=200,PROG=[40,40,45,47];let bstyle='ramones';
+function hard(){const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n/2)-1;c[i]=Math.tanh(x*28)}return c}
+function guitarChain(c,out,pan){const pre=c.createGain(),sh=c.createWaveShaper(),mid=c.createBiquadFilter(),lp=c.createBiquadFilter(),hp=c.createBiquadFilter(),g=c.createGain();
+  pre.gain.value=2.5;sh.curve=hard();sh.oversample='4x';hp.type='highpass';hp.frequency.value=110;mid.type='peaking';mid.frequency.value=950;mid.Q.value=.9;mid.gain.value=6;lp.type='lowpass';lp.frequency.value=3800;g.gain.value=.16;
+  pre.connect(sh).connect(hp).connect(mid).connect(lp).connect(g);
+  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p).connect(out)}else g.connect(out);return pre}
+function chord(c,inp,t,root,len,mute,det){const f=440*2**((root+12-69)/12),g=c.createGain();
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  let dst=inp;if(mute){const m=c.createBiquadFilter();m.type='lowpass';m.frequency.value=1400;g.connect(m);m.connect(inp)}else g.connect(inp);
+  [1,1.4983,2].forEach(r=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f*r;o.detune.value=det;o.connect(g);o.start(t);o.stop(t+len+.02)})}
+function crash(c,o,t){const n=noise(c),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=5000;env(c,g,t,.35,1.3);n.loop=true;n.connect(f).connect(g).connect(o);n.start(t);n.stop(t+1.4)}
+function stick(c,o,t){const s=c.createOscillator(),g=c.createGain();s.type='square';s.frequency.value=1800;env(c,g,t,.25,.03);s.connect(g).connect(o);s.start(t);s.stop(t+.05)}
+function snare2(c,o,t,v){const n=noise(c),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=2200;f.Q.value=.7;env(c,g,t,.8*v,.18);n.connect(f).connect(g).connect(o);n.start(t);n.stop(t+.22);
+  const s=c.createOscillator(),g2=c.createGain();s.type='triangle';s.frequency.setValueAtTime(240,t);s.frequency.exponentialRampToValueAtTime(160,t+.08);env(c,g2,t,.45*v,.09);s.connect(g2).connect(o);s.start(t);s.stop(t+.1)}
+function startBeat(){const c=ac();if(!c)return false;const m=c.createGain();m.gain.value=.8;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;m.connect(cp).connect(c.destination);
+  const gL=guitarChain(c,m,-.7),gR=guitarChain(c,m,.7),st=60/BPM/2;let step=-8,next=c.currentTime+.08;
+  const id=setInterval(()=>{while(next<c.currentTime+.15){const t=next;
+    if(step<0){if(step%2===0)stick(c,m,t)}
+    else{const s=step%32,bar=Math.floor(s/8),b=s%8,root=PROG[bar],fill=bar===3&&b>=6;
+      if(s===0)crash(c,m,t);
+      if(bstyle==='ramones'){if(b===0||b===4||b===5)kick(c,m,t);if(!fill&&(b===2||b===6))snare2(c,m,t,1)}
+      else{if(b%2===0)kick(c,m,t);if(!fill&&b%2===1)snare2(c,m,t,.85)}
+      if(fill){[0,.5].forEach((d,k)=>snare2(c,m,t+d*st,.55+.2*k+(b-6)*.2))}
+      hat(c,m,t,b%2?.07:.13);
+      const acc=b===0,len=acc?.34:.15;chord(c,gL,t,root,len,!acc,-7);chord(c,gR,t+.012,root,len,!acc,7);
+      bass(c,m,t,root)}
+    next+=st;step++}},25);
   beat={id,m};return true}
 function stopBeat(){if(beat){clearInterval(beat.id);beat.m.gain.setTargetAtTime(0,ctx.currentTime,.03);beat=null}}
 function beep(){const c=ctx;if(!c)return;[0,.28,.56].forEach((d,i)=>{const t=c.currentTime+d,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=i===2?1320:880;env(c,g,t,.2,.22);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.24)})}
@@ -416,7 +460,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-p
   if(b.dataset.pre){t.dur=t.left=+b.dataset.pre;t.end=0;t.lab=b.dataset.lab;el.classList.remove('done')}
   else if(b.dataset.t==='go'){if(t.end){t.left=Math.max(0,(t.end-Date.now())/1000);t.end=0}else{if(t.left<=0)t.left=t.dur;el.classList.remove('done');t.end=Date.now()+t.left*1000}}
   else{t.left=t.dur;t.end=0;el.classList.remove('done')}
-  tmDraw(id);if(id==='adm'){S.a.tm={mode:b.dataset.t==='rs'?'reset':t.end?'run':'pause',lab:t.lab||'p1',dur:t.dur,left:t.left,end:t.end,ts:Date.now()};save()}});
+  tmDraw(id);if(id==='adm'){S.a.tm={mode:b.dataset.t==='rs'?'reset':t.end?'run':'pause',lab:t.lab||'p2',dur:t.dur,left:t.left,end:t.end,ts:Date.now()};commit()}});
 
 /* ---------- live via MQTT (two public brokers) ---------- */
 let CL=[],L=null,lastOv=0,syTs=0,syDone=false,lastPub=0;const seen={};
@@ -425,12 +469,12 @@ function netChanged(){const n=CL.filter(c=>c.connected).length;pill(n?'on':'off'
   $('#net').textContent=CL.map((c,i)=>'Server '+(i+1)+': '+(c.connected?'tilkoblet ✓':'ikke tilkoblet')).join(' · ')+(n?'':'. Sjekk nettet. Alt virker lokalt likevel.')}
 function pubAll(t,o){const m=JSON.stringify(o);CL.forEach(c=>{if(c.connected)c.publish(t,m,{qos:1,retain:true})})}
 let admReady=true;
-function pub(){if(MODE!=='adm'||!admReady)return;const a=S.a;lastPub=Math.max(Date.now(),lastPub+1);
-  pubAll(TOP+'/state',{v:1,ts:lastPub,rid:a.rid,open:a.open,show:a.show,r1:a.show?a.r1:null,r2:a.show?a.r2:null,w1:a.w1,folk:a.folk,w2:a.w2,st:a.st,tm:a.tm,ov:a.ov})}
+function pub(){if(MODE!=='adm'||!admReady)return;const a=S.a;if(!a.cts)return;
+  pubAll(TOP+'/state',{v:1,ts:a.cts,rid:a.rid,open:a.open,show:a.show,r1:a.r1,r2:a.r2,w1:a.w1,folk:a.folk,w2:a.w2,st:a.st,tm:a.tm,ov:a.ov})}
 function hello(){if(MODE==='p'&&cur)pubAll(TOP+'/hei/'+cur,{ts:Date.now()})}
 function net(){if(CL.length)return;if(typeof mqtt==='undefined'){pill('off','Ingen live-kobling');return}pill('','Kobler til …');
   CL=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'jgc'+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000,keepalive:30});
-    c.on('connect',()=>{c.subscribe(TOP+'/#',{qos:1});netChanged();if(MODE==='adm'){if(admReady)pub();else setTimeout(()=>{if(!admReady){admReady=true;pub();$('#v-adm').classList.remove('syncing')}},3000)}else hello()});
+    c.on('connect',()=>{c.subscribe(TOP+'/#',{qos:1});netChanged();if(MODE==='adm'){setTimeout(()=>{if(!admReady){admReady=true;$('#v-adm').classList.remove('syncing')}pub()},1500)}else hello()});
     c.on('close',netChanged);c.on('offline',netChanged);c.on('error',()=>{});
     c.on('message',(t,m)=>{let o;try{o=JSON.parse(m.toString())}catch(e){return}if(!o||typeof o!=='object')return;
       if(t===TOP+'/state')onState(o);else if(t.startsWith(TOP+'/hei/'))onHello(t.slice(TOP.length+5),o)});
@@ -441,18 +485,18 @@ function cleanSc(o,crit){if(!o||typeof o!=='object')return null;const r={};IDS.f
 function onState(o){if(typeof o.ts!=='number'||(L&&o.ts<=L.ts))return;const t=o.tm&&typeof o.tm==='object'?o.tm:null;
   L={ts:o.ts,rid:typeof o.rid==='string'?o.rid.slice(0,20):'',open:o.open===true,show:o.show!==false,r1:cleanSc(o.r1,C1),r2:cleanSc(o.r2,C2),w1:nid(o.w1),folk:nid(o.folk),w2:nid(o.w2),
     st:Number.isInteger(o.st)&&o.st>=0&&o.st<ST.length?o.st:null,
-    tm:t?{mode:['run','pause','reset'].includes(t.mode)?t.mode:'reset',lab:LAB[t.lab]?t.lab:'p1',dur:+t.dur||0,left:+t.left||0,end:+t.end||0,ts:+t.ts||0}:null,
+    tm:t?{mode:['run','pause','reset'].includes(t.mode)?t.mode:'reset',lab:LAB[t.lab]?t.lab:'p2',dur:+t.dur||0,left:+t.left||0,end:+t.end||0,ts:+t.ts||0}:null,
     ov:o.ov&&['w1','w2','st'].includes(o.ov.k)?{k:o.ov.k,ts:+o.ov.ts||0}:null};
   if(L.w2&&L.w2===L.w1)L.w2=null;
   if(MODE==='p')applyState();
-  else if(MODE==='adm'&&!admReady){admReady=true;adopt(L);restoreTm();rAdm();save();$('#v-adm').classList.remove('syncing')}}
-function adopt(x){const a=S.a;a.rid=x.rid||a.rid;a.open=x.open;a.show=x.show;if(x.r1)a.r1=x.r1;if(x.r2)a.r2=x.r2;a.w1=x.w1;a.folk=x.folk;a.w2=x.w2;a.st=x.st;a.tm=x.tm;a.ov=null}
+  else if(MODE==='adm'&&L.ts>(S.a.cts||0)){adopt(L);S.a.cts=L.ts;store();restoreTm();rAdm();admReady=true;$('#v-adm').classList.remove('syncing')}}
+function adopt(x){const a=S.a;a.rid=x.rid||a.rid;a.open=x.open;a.show=x.show;if(x.r1)a.r1=x.r1;if(x.r2)a.r2=x.r2;a.w1=x.w1;a.folk=x.folk;a.w2=x.w2;a.st=x.st;a.tm=x.tm;a.ov=x.ov}
 function onHello(id,o){if(!P[id]||typeof o.ts!=='number')return;seen[id]=o.ts;
   $('#who').innerHTML=IDS.map(i=>{const on=seen[i]&&Date.now()-seen[i]<6*3600e3;return `<span style="margin-right:16px;white-space:nowrap"><span class="live ${on?'on':''}"></span>${P[i].n}${on?' kl. '+new Date(seen[i]).toLocaleTimeString('no',{hour:'2-digit',minute:'2-digit'}):''}</span>`}).join('')}
 function lastOf(s){return IDS.find(i=>i!==s.w1&&i!==s.w2)}
 function ovText(k,s,me){const others=IDS.filter(i=>i!==s.w1).map(i=>P[i].n).join(' og '),lo=lastOf(s);
-  if(k==='w1')return me===s.w1?['Runde 1 er avgjort','DU ER TRYGG','Du slipper reklameduellen. Len deg tilbake – du er meddommer med én bonusstemme.']:['Runde 1 er avgjort',P[s.w1].n.toUpperCase(),`er trygg og slipper reklameduellen. ${others} møtes i duellen.`];
-  if(k==='w2')return me===lo?['Reklameduellen er avgjort','DET BLE DEG','Du tapte duellen og må snurre straffehjulet. Dommeren er lei seg. Litt.']:['Reklameduellen er avgjort',P[lo].n.toUpperCase(),'tapte duellen og må snurre straffehjulet.'];
+  if(k==='w1')return me===s.w1?['Reklamen er avgjort','DU ER TRYGG','Du slipper punk-duellen. Len deg tilbake – du er meddommer med én bonusstemme.']:['Reklamen er avgjort',P[s.w1].n.toUpperCase(),`er trygg og slipper punk-duellen. ${others} møtes i punk-duellen.`];
+  if(k==='w2')return me===lo?['Punk-duellen er avgjort','DET BLE DEG','Du tapte duellen og må snurre straffehjulet. Dommeren er lei seg. Litt.']:['Punk-duellen er avgjort',P[lo].n.toUpperCase(),'tapte duellen og må snurre straffehjulet.'];
   return ['Straffen for '+P[lo].n,ST[s.st][0].toUpperCase(),ST[s.st][1]]}
 function applyState(){const s=L;
   const m=S.p.op[cur];if(s.rid&&m){if(m==='?'){S.p.op[cur]=s.rid;save()}else if(m!==s.rid){if(s.open){S.p.op[cur]=s.rid;save()}else closeEnv()}}
@@ -472,9 +516,9 @@ setInterval(()=>{if(MODE==='p')drawSync()},250);
 function r2view(){const safe=!!(L&&L.w1===cur),ul=!safe&&(!!S.p.ul[cur]||!!(L&&L.w1));$('#r2-safe').hidden=!safe;$('#r2-lock').hidden=ul||safe;$('#r2-open').hidden=!ul}
 function rLive(){const s=L,box=$('#lv');if(!s){box.innerHTML='<p>Venter på dommeren …</p>';return}
   const row=(i,pts,tag)=>`<div class="lvrow ${i===cur?'me':''}"><b>${P[i].n}${i===cur?' (deg)':''}</b><span class="pts">${pts}</span>${tag?`<span class="tag">${tag}</span>`:'<span></span>'}</div>`;
-  const pts=(sc,crit,i,bonus)=>{if(!sc)return '–';const v=sum(sc[i],crit)+(bonus||0);return v?v:'–'};
-  let h='<h3>Runde 1: Punk-julelåt</h3>'+IDS.map(i=>row(i,pts(s.r1,C1,i),s.w1===i?'TRYGG':s.w1?'I DUELLEN':'')).join('');
-  if(s.w1){const F=IDS.filter(i=>i!==s.w1);h+='<h3>Reklameduellen</h3>'+F.map(i=>row(i,pts(s.r2,C2,i,s.folk===i?2:0),s.w2===i?'TRYGG':s.w2?'TAR STRAFFEN':s.folk===i?'+2 BONUS':'')).join('')}
+  const pts=(sc,crit,i,bonus)=>{if(!sc||!s.show)return '–';const v=sum(sc[i],crit)+(bonus||0);return v?v:'–'};
+  let h='<h3>Runde 1: Reklamen</h3>'+IDS.map(i=>row(i,pts(s.r1,C1,i),s.w1===i?'TRYGG':s.w1?'I DUELLEN':'')).join('');
+  if(s.w1){const F=IDS.filter(i=>i!==s.w1);h+='<h3>Punk-duellen</h3>'+F.map(i=>row(i,pts(s.r2,C2,i,s.folk===i?2:0),s.w2===i?'TRYGG':s.w2?'TAR STRAFFEN':s.folk===i?'+2 BONUS':'')).join('')}
   if(s.w2&&s.st!==null)h+=`<div class="tema" style="margin-top:22px"><small>Straffen for ${P[lastOf(s)].n}</small><b>${ST[s.st][0]}</b></div><p style="font-size:18px">${ST[s.st][1]}</p>`;
   if(!s.show)h+='<p class="small" style="margin-top:14px">Dommeren holder poengene hemmelige til slutt.</p>';
   else if(!s.w1&&IDS.every(i=>!sum(s.r1?s.r1[i]:{},C1)))h+='<p class="small" style="margin-top:14px">Ingen poeng ennå. Dommeren ser deg.</p>';
@@ -492,6 +536,7 @@ function participant(id){cur=id;MODE='p';const p=P[id];show('p');net();hello();
   $('#p-env').innerHTML=envSVG(p.n.toUpperCase());
   $('#p-tema').textContent=p.tema;$('#p-gave').textContent=p.gave;
   $('#p-ord').innerHTML=p.ord.map(w=>`<span class="word">${w}</span>`).join('');
+  $('#p-st').innerHTML=ST.map(([l,t])=>`<li><b>${l}:</b> ${t}</li>`).join('');
   const op=!!S.p.op[id];$('#p-hero').classList.toggle('open',op);$('#p-body').hidden=!op;$('#p-open').hidden=op;$('#p-intro').hidden=op;
   r2view();rLive();$('#r2-err').textContent=''}
 $('#sync').addEventListener('click',ac);
@@ -500,6 +545,7 @@ function closeEnv(){S.p.op[cur]=false;S.p.ul[cur]=false;save();stopBeat();$('#be
 function openEnv(){const stamp=L&&L.rid?L.rid:'?';if(S.p.op[cur]&&!$('#p-body').hidden){if(S.p.op[cur]!==stamp&&stamp!=='?'){S.p.op[cur]=stamp;save()}return}S.p.op[cur]=stamp;save();$('#p-hero').classList.add('open');$('#p-open').hidden=true;$('#p-intro').hidden=true;
   setTimeout(()=>{$('#p-body').hidden=false;$('#r1').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},1100)}
 $('#p-open').addEventListener('click',()=>{ac();openEnv()});
+$('#bstyle').addEventListener('click',e=>{bstyle=bstyle==='ramones'?'hardcore':'ramones';e.currentTarget.textContent='Stil: '+(bstyle==='ramones'?'Ramones':'Hardcore')});
 $('#beat').addEventListener('click',e=>{const b=e.currentTarget;if(beat){stopBeat();b.textContent='Spill beat';b.setAttribute('aria-pressed','false')}else if(startBeat()){b.textContent='Stopp beat';b.setAttribute('aria-pressed','true')}});
 $('#r2-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim().toUpperCase().replace(/\s+/g,'');
   if(CODES.includes(v)){S.p.ul[cur]=true;S.p.ulr=S.p.ulr||{};S.p.ulr[cur]=L&&L.rid?L.rid:'';save();$('#code').value='';r2view();$('#r2').scrollIntoView()}else $('#r2-err').textContent='Feil kodeord. Er du egentlig i duellen?'});
@@ -512,7 +558,7 @@ function leaders(ids,score){const t=ids.map(score),m=Math.max(...t);return ids.f
 function last(){return IDS.find(i=>i!==S.a.w1&&i!==S.a.w2)}
 
 function admin(){MODE='adm';show('adm');net();restoreTm();pub();if(!admReady){$('#v-adm').classList.add('syncing');setTimeout(()=>{if(!admReady){admReady=true;pub()}$('#v-adm').classList.remove('syncing')},5000)}$('#a-t').innerHTML=ransom('DOMMERBORD');if(!S.a.link&&/^https:/.test(location.href))S.a.link=location.href.split('#')[0];$('#lnk').value=S.a.link||'';drawWheel();rAdm();if(S.a.link)mkqr()}
-function restoreTm(){const T=S.a.tm,t=tmGet('adm');if(T){t.dur=T.dur||600;t.lab=T.lab;t.left=T.mode==='run'?Math.max(0,(T.end-Date.now())/1000):T.mode==='reset'?t.dur:T.left;t.end=T.mode==='run'&&T.end>Date.now()?T.end:0}tmDraw('adm')}
+function restoreTm(){const T=S.a.tm,t=tmGet('adm');if(T){t.dur=T.dur||300;t.lab=T.lab;t.left=T.mode==='run'?Math.max(0,(T.end-Date.now())/1000):T.mode==='reset'?t.dur:T.left;t.end=T.mode==='run'&&T.end>Date.now()?T.end:0}tmDraw('adm')}
 function rAdm(){const a=S.a,F=IDS.filter(i=>i!==a.w1);
   $('#op-all').textContent=a.open?'Konvoluttene er åpnet ✓ (angre)':'Åpne konvoluttene for alle';$('#op-all').className=a.open?'':'hot';
   $('#show').setAttribute('aria-pressed',String(a.show));$('#show').textContent=a.show?'Poeng vises live ✓':'Poeng er skjult';
@@ -552,24 +598,24 @@ $('#v-adm').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(d.act==='w2'){const F=IDS.filter(i=>i!==a.w1);const tot=i=>sum(a.r2[i],C2)+(a.folk===i?2:0);
     if(!F.every(i=>full(a.r2[i],C2))){$('#r2msg').textContent='Gi poeng i alle tre kategoriene først.';return}
     const L=leaders(F,tot);if(L.length>1){$('#r2msg').textContent='Helt likt! Bruk bonusstemmen, eller la dem rope slagordet sitt én gang til.';return}
-    a.w2=L[0];a.st=null;a.ov={k:'w2',ts:Date.now()};const lo=last();ov('Reklameduellen er avgjort',P[lo].n.toUpperCase(),`tapte duellen ${tot(lo)}–${tot(L[0])} og må snurre straffehjulet.`)}
+    a.w2=L[0];a.st=null;a.ov={k:'w2',ts:Date.now()};const lo=last();ov('Punk-duellen er avgjort',P[lo].n.toUpperCase(),`tapte duellen ${tot(lo)}–${tot(L[0])} og må snurre straffehjulet.`)}
   else if(d.act==='un2'){a.w2=null;a.st=null;a.ov=null}
   else if(d.act==='unst'){a.st=null;a.ov=null}
   else if(b.id==='op-all'){a.open=!a.open}
   else if(b.id==='show'){a.show=!a.show}
   else return;
-  save();rAdm()});
+  commit();rAdm()});
 
 function drawWheel(){const R=140,pt=(deg,r)=>{const t=deg*Math.PI/180;return [(r*Math.sin(t)).toFixed(2),(-r*Math.cos(t)).toFixed(2)]};
   const fills=['#151012','#f6f1e7','#6e0817','#f6f1e7','#151012','#f6f1e7'],ink=['#f6f1e7','#151012','#f6f1e7','#c8102e','#f6f1e7','#151012'];
   $('#wg').innerHTML=`<circle r="${R+8}" fill="#151012"/>`+ST.map(([l],i)=>{const a0=i*60,a1=a0+60,[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R);
-    return `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${fills[i]}"/><text transform="rotate(${a0+30}) translate(0 -88)" text-anchor="middle" fill="${ink[i]}">${l}</text>`}).join('')+
+    return `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${fills[i]}"/><text transform="rotate(${a0+30}) translate(0 -86) rotate(${a0+30>180?90:-90})" text-anchor="middle" dominant-baseline="central" fill="${ink[i]}">${l}</text>`}).join('')+
     `<circle r="22" fill="#c8102e" stroke="#f6f1e7" stroke-width="4"/>`}
 let spinning=false;
 $('#spin').addEventListener('click',()=>{if(spinning)return;spinning=true;const a=S.a,i=Math.floor(Math.random()*ST.length);
   const r=a.rot-(a.rot%360)+360*5+(360-(i*60+30))+(Math.random()*30-15);
   const g=$('#wg');g.classList.add('spin');a.rot=r;g.style.transform=`rotate(${r}deg)`;$('#spin').hidden=true;
-  setTimeout(()=>{g.classList.remove('spin');a.st=i;a.ov={k:'st',ts:Date.now()};spinning=false;save();rAdm();ov('Straffen for '+P[last()].n,ST[i][0].toUpperCase(),ST[i][1])},3800)});
+  setTimeout(()=>{g.classList.remove('spin');a.st=i;a.ov={k:'st',ts:Date.now()};spinning=false;commit();rAdm();ov('Straffen for '+P[last()].n,ST[i][0].toUpperCase(),ST[i][1])},3800)});
 
 function mkqr(){const raw=$('#lnk').value.trim().split('#')[0];S.a.link=raw;save();const box=$('#qrs');box.innerHTML='';
   if(!raw)return;if(typeof qrcode!=='function'){box.textContent='Klarte ikke å laste QR-biblioteket. Prøv å laste siden på nytt.';return}
@@ -582,7 +628,7 @@ $('#mkqr').addEventListener('click',mkqr);
 
 $('#rs1').addEventListener('click',()=>{$('#rs-c').hidden=false});
 $('#rs3').addEventListener('click',()=>{$('#rs-c').hidden=true});
-$('#rs2').addEventListener('click',()=>{const link=S.a.link;S.a=def().a;S.a.link=link;delete TM.adm;tmEl('adm').classList.remove('done');tmDraw('adm');save();$('#rs-c').hidden=true;rAdm()});
+$('#rs2').addEventListener('click',()=>{const link=S.a.link;S.a=def().a;S.a.link=link;delete TM.adm;tmEl('adm').classList.remove('done');tmDraw('adm');commit();$('#rs-c').hidden=true;rAdm()});
 
 /* boot */
 function start(d){let ls=null;try{ls=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
