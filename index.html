@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Julegrums-cupen 2026</title>
+<meta name="claude:search" content="A punk-themed Christmas family game: each player opens a personal digital envelope with a song task, forced words, a countdown timer and a built-in punk drum beat, then a locked ad-pitch round. A judge view scores each round, declares who is safe, and spins a penalty wheel for the last one standing. Red, black and white ransom-note zine look; a party game scoreboard and knockout contest.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&family=Rubik+Dirt&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#c8102e;--deep:#6e0817;--blk:#151012;--ash:#241c1e;--snow:#f6f1e7;--paper:#e9e2d3;--pin:#c3c7cd}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--blk);color:var(--snow);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Rubik Dirt','Archivo Black',Impact,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .45em}
+h1{font-size:clamp(34px,8vw,52px)}h2{font-size:clamp(30px,6vw,44px)}h3{font-size:24px;margin:0}
+p{margin:0 0 .8em;max-width:66ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+.red{background:var(--red)}.ash{background:var(--ash)}.paper{background:var(--snow);color:var(--blk)}
+[hidden]{display:none!important}
+button,input{font:inherit}
+button{font-weight:800;min-height:44px;padding:10px 18px;border:3px solid var(--blk);background:var(--snow);color:var(--blk);border-radius:2px;cursor:pointer;box-shadow:4px 4px 0 var(--blk);touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--blk)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--snow);outline-offset:3px}
+.paper button:focus-visible,.paper input:focus-visible{outline-color:var(--red)}
+button.hot{background:var(--red);color:var(--snow)}
+button.dark{background:var(--blk);color:var(--snow);border-color:var(--snow);box-shadow:4px 4px 0 var(--red)}
+button[aria-pressed=true]{background:var(--red);color:var(--snow)}
+input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--blk);background:#fff;color:var(--blk);border-radius:2px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.muted{opacity:.75}
+.small{font-size:14px}
+
+/* ransom-note letters */
+.rn{display:inline-block;font-family:'Archivo Black',Impact,sans-serif;padding:0 .1em;margin:.04em .02em;line-height:1.1;transform:rotate(var(--r))}
+.r0{background:var(--snow);color:var(--blk);--r:-4deg}
+.r1{background:var(--blk);color:var(--snow);--r:3deg}
+.r2{background:var(--snow);color:var(--red);--r:2deg;font-family:'Rubik Dirt',Impact,sans-serif}
+.r3{background:var(--deep);color:var(--snow);--r:-2deg}
+.r4{background:var(--pin);color:var(--blk);--r:5deg}
+.sp{display:inline-block;width:.35em}
+.ransom{font-size:clamp(30px,8vw,56px);margin:0 0 .3em;line-height:1.2}
+
+/* envelope */
+.hero{display:grid;gap:clamp(16px,4vw,48px);grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.env{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+#flap{transform-origin:160px 34px;transition:transform .7s cubic-bezier(.5,0,.3,1)}
+.open #flap{transform:scaleY(-1)}
+#letter{transition:transform .7s .4s}
+.open #letter{transform:translateY(-58px)}
+.to{font-family:'Rubik Dirt',Impact,sans-serif;font-size:clamp(40px,10vw,72px);line-height:1;margin:.1em 0 .3em}
+
+/* task blocks */
+.tema{background:var(--snow);color:var(--blk);padding:18px 20px;margin:18px 0;border:3px solid var(--blk);box-shadow:6px 6px 0 var(--red)}
+.tema small{display:block;font-weight:800;font-size:14px;margin-bottom:2px}
+.tema b{font-family:'Rubik Dirt',Impact,sans-serif;font-weight:400;font-size:clamp(26px,6vw,38px);line-height:1.1}
+.paper .tema{box-shadow:6px 6px 0 var(--red)}
+.words{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 22px}
+.word{font-family:'Archivo Black',Impact,sans-serif;font-size:22px;padding:6px 14px;background:var(--red);color:var(--snow);border:3px solid var(--snow);transform:rotate(-2deg)}
+.word:nth-child(2){transform:rotate(2.5deg);background:var(--snow);color:var(--blk)}
+.word:nth-child(3){transform:rotate(-1deg)}
+.rules{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px;max-width:66ch}
+.rules li{padding-left:28px;position:relative}
+.rules li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;background:var(--red);transform:rotate(45deg)}
+.tools{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.box{border:3px solid currentColor;padding:18px;background:rgba(0,0,0,.18)}
+.paper .box{background:#fff}
+
+/* timer */
+.dig{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(56px,15vw,96px);line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 14px}
+.tm.done .dig{color:var(--red);animation:blink .5s steps(2) 6}
+.ash .tm.done .dig,.blkband .tm.done .dig{color:#ff4d5e}
+@keyframes blink{50%{opacity:.15}}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pre button{padding:6px 12px;min-height:44px;font-size:15px}
+
+/* lock */
+.lock{display:grid;gap:12px;max-width:440px}
+.err{color:var(--red);font-weight:800;min-height:1.5em}
+
+/* admin */
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.steps li{padding:6px 12px;border:2px solid var(--snow);font-weight:800;font-size:14px}
+.steps li.ok{background:var(--snow);color:var(--blk)}
+.steps li.now{background:var(--blk);color:var(--snow);border-color:var(--blk)}
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));margin:18px 0}
+.card{background:var(--ash);border:3px solid var(--snow);padding:16px;position:relative}
+.paper .card{background:#fff;border-color:var(--blk)}
+.card.lead{border-color:var(--red);box-shadow:6px 6px 0 var(--red)}
+.card.safe{opacity:.55}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.tot{font-family:'Archivo Black',Impact,sans-serif;font-size:40px;line-height:1}
+.crit{margin:8px 0}
+.crit span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sc{padding:0;min-height:44px;box-shadow:none;border-width:2px}
+.ash .sc{border-color:var(--snow)}
+.tag{display:inline-block;font-family:'Archivo Black',Impact,sans-serif;background:var(--red);color:var(--snow);padding:2px 10px;transform:rotate(-3deg);margin-top:10px}
+.note{font-weight:800;font-size:18px;margin:6px 0 14px}
+.code{background:var(--blk);color:var(--snow);padding:16px 18px;margin:0 0 18px;border:3px solid var(--red)}
+.code b{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(30px,8vw,44px);letter-spacing:.04em;display:block}
+.wheelwrap{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:760px){.wheelwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#wheel{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+#wg.spin{transition:transform 3.6s cubic-bezier(.12,.7,.18,1)}
+#wheel text{font-family:'Archivo Black',Impact,sans-serif;font-size:15px}
+.qrs{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:18px}
+.qr{background:#fff;color:var(--blk);border:3px solid var(--blk);padding:14px;text-align:center}
+.qr svg{width:100%;max-width:220px;height:auto;display:block;margin:0 auto 8px}
+.qr code{font-size:13px;overflow-wrap:anywhere;display:block;margin:6px 0 10px}
+
+/* overlay */
+.syncbar{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--snow);color:var(--blk);padding:10px max(5vw,16px);border-bottom:4px solid var(--blk);font-weight:800}
+.syncbar b{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(32px,9vw,44px);line-height:1;font-variant-numeric:tabular-nums}
+.syncbar.done b{color:var(--red)}
+.syncbar small{display:block;font-weight:600;font-size:13px;opacity:.7}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#999;margin-right:6px;vertical-align:middle}
+.live.on{background:#1f9d55}
+#ov{position:fixed;inset:0;z-index:50;background:var(--red);color:var(--snow);display:grid;place-items:center;padding:24px;text-align:center;overflow:auto}
+#ov .in{max-width:760px}
+#ov-t{font-weight:800;font-size:20px;margin-bottom:10px}
+#ov-b{font-size:clamp(40px,12vw,96px);line-height:1.15;margin-bottom:16px}
+#ov-s{font-size:clamp(18px,4vw,24px);max-width:none;margin:0 auto 24px}
+
+@media(prefers-reduced-motion:reduce){#flap,#letter,#wg.spin{transition:none}.tm.done .dig{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- landing -->
+<main id="v-land" hidden>
+  <section class="band red" style="min-height:100vh;display:grid;align-items:center">
+    <div class="wrap hero">
+      <div>
+        <div class="ransom" id="land-t"></div>
+        <p style="font-size:20px">Skann QR-koden i konvolutten din for å se oppgaven din.</p>
+        <p class="small">Mobilen din er nå et instrument. Behandle den deretter.</p>
+      </div>
+      <svg class="env" viewBox="0 0 320 250" aria-hidden="true" id="land-env"></svg>
+    </div>
+  </section>
+</main>
+
+<!-- participant -->
+<main id="v-p" hidden>
+  <div class="syncbar" id="sync" hidden role="timer" aria-live="off"><div><span id="sy-l">Dommerens klokke</span><small id="sy-s">Startet av dommeren</small></div><b id="sy-d">0:00</b></div>
+  <section class="band red">
+    <div class="wrap hero" id="p-hero">
+      <div>
+        <div class="ransom" id="p-t"></div>
+        <p class="to" id="p-to"></p>
+        <p id="p-intro" style="font-size:18px">Denne konvolutten er forseglet med sikkerhetsnål og dårlig humør. Riv den opp når dommeren sier fra.</p>
+        <button class="dark" id="p-open">Riv opp konvolutten</button>
+      </div>
+      <svg class="env" viewBox="0 0 320 250" role="img" aria-label="Konvolutt" id="p-env"></svg>
+    </div>
+  </section>
+
+  <div id="p-body" hidden>
+    <section class="band blkband" id="r1">
+      <div class="wrap">
+        <h2>Runde 1: Punk-julelåt</h2>
+        <p style="font-size:18px">Lag din egen punklåt om julegrums. Rå, sint og kort. Ingen pent synging.</p>
+        <div class="tema"><small>Ditt tema</small><b id="p-tema"></b></div>
+        <p style="font-weight:800;margin-bottom:6px">Tvangsord: alle tre må med i låta</p>
+        <div class="words" id="p-ord"></div>
+        <ul class="rules">
+          <li>10 minutter forberedelse. Ingen hjelp fra de andre deltakerne.</li>
+          <li>Maks 60 sekunder fremføring.</li>
+          <li>Refrenget skal skrikes minst to ganger.</li>
+          <li>Dommeren gir 1–5 poeng for energi, julegrums og punk-attitude.</li>
+          <li>Vinneren er trygg og slipper runde 2. De to andre møtes i reklameduellen.</li>
+        </ul>
+        <div class="tools">
+          <div class="box tm" data-tm="p1" data-sec="600">
+            <b>Forberedelse</b>
+            <div class="dig">10:00</div>
+            <div class="row"><button class="hot" data-t="go">Start</button><button data-t="rs">Nullstill</button></div>
+          </div>
+          <div class="box">
+            <b>Punk-beat</b>
+            <p class="small" style="margin:6px 0 14px">180 slag i minuttet, trommer og forvrengt bass. Skru opp volumet og legg telefonen på bordet.</p>
+            <button class="hot" id="beat" aria-pressed="false">Spill beat</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band paper" id="r2">
+      <div class="wrap">
+        <h2>Runde 2: Reklameduellen</h2>
+        <div id="r2-lock" class="lock">
+          <p>Låst. Bare for de to som <b>ikke</b> vant runde 1. Dommeren gir dere kodeordet.</p>
+          <form id="r2-form" class="lock">
+            <label for="code" style="font-weight:800">Kodeord</label>
+            <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button class="hot" type="submit">Lås opp</button>
+            <div class="err" id="r2-err" role="status"></div>
+          </form>
+        </div>
+        <div id="r2-open" hidden>
+          <p style="font-size:18px">Lag en 30–45 sekunders TV-reklame for verdens verste julegave. Selg den som om livet ditt avhenger av det. Det gjør det nesten: taperen tar straffen.</p>
+          <div class="tema"><small>Produktet ditt</small><b id="p-gave"></b></div>
+          <ul class="rules">
+            <li>5 minutter forberedelse.</li>
+            <li>Reklamen må ha et slagord, en fornøyd «kunde» og en pris.</li>
+            <li>Avslutt med «Tilbudet gjelder kun i kveld!»</li>
+            <li>Dommeren gir 1–5 for overtalelse, humor og fremføring. Vinneren av runde 1 har én bonusstemme verdt 2 poeng.</li>
+          </ul>
+          <div class="tools">
+            <div class="box tm" data-tm="p2" data-sec="300">
+              <b>Forberedelse</b>
+              <div class="dig">5:00</div>
+              <div class="row"><button class="hot" data-t="go">Start</button><button data-t="rs">Nullstill</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="band red"><div class="wrap"><p style="margin:0;font-weight:800">Lykke til. Nissen ser deg. Og han er skuffet allerede.</p></div></section>
+  </div>
+</main>
+
+<!-- admin -->
+<main id="v-adm" hidden>
+  <section class="band red">
+    <div class="wrap">
+      <div class="ransom" id="a-t"></div>
+      <p style="font-size:18px;margin:0">Vinneren av hver runde er trygg. Den som står igjen til slutt, snurrer straffehjulet.</p>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </section>
+
+  <section class="band ash">
+    <div class="wrap">
+      <h2>Stoppeklokke</h2>
+      <div class="box tm" data-tm="adm" data-sec="600" style="max-width:520px">
+        <div class="pre">
+          <button data-pre="600" data-lab="Låt-forberedelse">Låt-forberedelse 10:00</button>
+          <button data-pre="60" data-lab="Fremføring av låt">Låt 1:00</button>
+          <button data-pre="300" data-lab="Reklame-forberedelse">Reklame-forb. 5:00</button>
+          <button data-pre="45" data-lab="Reklamen">Reklame 0:45</button>
+        </div>
+        <div class="dig">10:00</div>
+        <div class="row"><button class="hot" data-t="go">Start</button><button data-t="rs">Nullstill</button></div>
+        <p class="small" id="tx" style="margin:14px 0 0">Start, pause og nullstill sendes til alle telefonene.</p>
+      </div>
+      <h3 style="margin-top:24px">Tilkoblet</h3>
+      <p id="who" class="small">Ingen har åpnet siden sin ennå.</p>
+    </div>
+  </section>
+
+  <section class="band blkband">
+    <div class="wrap">
+      <h2>Runde 1: Punk-julelåt</h2>
+      <p>Energi, julegrums og punk-attitude, 1–5 hver. Høyest sum er trygg.</p>
+      <div class="cards" id="a-r1"></div>
+      <div id="a-r1n"></div>
+    </div>
+  </section>
+
+  <section class="band paper">
+    <div class="wrap">
+      <h2>Runde 2: Reklameduellen</h2>
+      <div id="a-r2"></div>
+    </div>
+  </section>
+
+  <section class="band red">
+    <div class="wrap">
+      <h2>Straffehjulet</h2>
+      <p id="sh-lock">Hjulet låses opp når reklameduellen er avgjort.</p>
+      <div class="wheelwrap" id="sh" hidden>
+        <svg id="wheel" viewBox="-160 -170 320 330" role="img" aria-label="Straffehjul"><g id="wg"></g><path d="M-14 -166 L14 -166 L0 -138 Z" fill="#151012" stroke="#f6f1e7" stroke-width="3"/></svg>
+        <div>
+          <p class="note" id="sh-who"></p>
+          <button class="dark" id="spin">Snurr hjulet</button>
+          <div id="sh-res" style="margin-top:20px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band ash">
+    <div class="wrap">
+      <h2>QR-koder til konvoluttene</h2>
+      <p>Lenken til siden er fylt inn. Du får én kode per konvolutt. Din egen side er lenken med <code>#dommer</code> på slutten. Den skal ikke i noen konvolutt.</p>
+      <div class="row" style="max-width:720px">
+        <input id="lnk" type="url" placeholder="https://claude.ai/public/artifacts/…" style="flex:1 1 260px">
+        <button class="hot" id="mkqr">Lag QR-koder</button>
+      </div>
+      <div class="qrs" id="qrs"></div>
+    </div>
+  </section>
+
+  <section class="band blkband">
+    <div class="wrap row">
+      <button class="dark" id="rs1">Nullstill hele konkurransen</button>
+      <span id="rs-c" hidden class="row"><b>Sikker? Alle poeng slettes.</b><button class="hot" id="rs2">Ja, nullstill</button><button id="rs3">Avbryt</button></span>
+    </div>
+  </section>
+</main>
+
+<div id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ov-b">
+  <div class="in">
+    <div id="ov-t"></div>
+    <div id="ov-b"></div>
+    <p id="ov-s"></p>
+    <button class="dark" id="ov-x">Lukk</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const P={
+  natalie:{n:'Natalie',tema:'Tørt pinnekjøtt og evig julemiddag',ord:['lutefisk','mobilforbud','glitter'],gave:'Nisselue med innebygd høyttaler som spiller «Jingle Bells» – uten av-knapp'},
+  jim:{n:'Jim',tema:'Svigerfamilien (ja, oss)',ord:['ullsokker','akevitt','sofaen'],gave:'Duftlys som lukter pinnekjøtt – brenner i 400 timer'},
+  anita:{n:'Anita',tema:'Det er alltid du som gjør alt arbeidet',ord:['oppvask','stress','kakesort nr. 7'],gave:'Et helt års forbruk av glitter, levert løst i en konvolutt'}
+};
+const IDS=['natalie','jim','anita'];
+const C1=[['e','Energi'],['j','Julegrums'],['p','Punk-attitude']];
+const C2=[['o','Overtalelse'],['h','Humor'],['f','Fremføring']];
+const CODES=['SNØSLAPS','SNOSLAPS'];
+const ST=[
+  ['Opera','Fremfør punklåta di én gang til – som operasanger, stående på en stol.'],
+  ['Musevisa','Dans «Musevisa» alene, med alle armbevegelsene, mens resten klapper takten.'],
+  ['Catwalk','Gå catwalk gjennom stua med juleduken som kappe. To runder, med posering i hver ende.'],
+  ['Takketale','Hold en ett-minutts takketale til vinneren. Rørt. Med falske tårer.'],
+  ['Ho ho ho','Start hver eneste setning med «Ho ho ho!» resten av kvelden, eller til kl. 22.'],
+  ['Glade jul','Skrik «Glade jul» som punk, med nisselue på og luftgitar. Hele første vers.']
+];
+const K='julegrums26';
+const NT='https://ntfy.sh/jgc26-94ad4f1e2c8c31d3';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+let S;
+
+function def(){const r1={},r2={};IDS.forEach(i=>{r1[i]={e:0,j:0,p:0};r2[i]={o:0,h:0,f:0}});return{a:{r1,r2,w1:null,folk:null,w2:null,st:null,rot:0,link:''},p:{op:{},ul:{}}}}
+function merge(x){const d=def();if(!x||typeof x!=='object'||!x.a)return d;const a=x.a,p=x.p||{};
+  d.a={...d.a,...a,r1:{...d.a.r1,...(a.r1||{})},r2:{...d.a.r2,...(a.r2||{})}};d.p={op:{...(p.op||{})},ul:{...(p.ul||{})}};return d}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+
+function ransom(t){let k=0;return t.split(' ').map(w=>`<span style="white-space:nowrap">${[...w].map(c=>`<span class="rn r${(k++*3)%5}">${c}</span>`).join('')}</span>`).join('<span class="sp"></span> ')}
+
+function envSVG(name){return `
+<ellipse cx="160" cy="236" rx="138" ry="10" fill="rgba(0,0,0,.35)"/>
+<g id="letter"><rect x="40" y="40" width="240" height="150" fill="#fff"/><text x="160" y="80" text-anchor="middle" font-family="Archivo Black,Impact" font-size="18" fill="#c8102e">JULEGRUMS</text><rect x="70" y="94" width="180" height="6" fill="#d8d0c0"/><rect x="70" y="108" width="140" height="6" fill="#d8d0c0"/></g>
+<rect x="20" y="34" width="280" height="190" fill="#f6f1e7"/>
+<path d="M20 224 L160 132 L300 224 Z" fill="#e3dccc"/>
+<path d="M20 34 L150 140 L20 224 Z" fill="#ece6d8"/>
+<path d="M300 34 L170 140 L300 224 Z" fill="#ddd5c4"/>
+<path d="M20 224 L300 224" stroke="#cfc6b3" stroke-width="2"/>
+<g id="flap"><path d="M20 34 L160 150 L300 34 Z" fill="#fbf8f1" stroke="#fff" stroke-width="2"/><path d="M24 36 L160 147" stroke="#e6dfcf" stroke-width="2"/></g>
+<circle cx="160" cy="150" r="22" fill="#c8102e"/><circle cx="160" cy="150" r="15" fill="#6e0817"/><text x="160" y="157" text-anchor="middle" font-family="Archivo Black,Impact" font-size="18" fill="#f6f1e7">J</text>
+<g transform="translate(184 174) rotate(-8)"><rect width="104" height="30" fill="#151012"/><text x="52" y="21" text-anchor="middle" font-family="Archivo Black,Impact" font-size="15" fill="#f6f1e7">${name}</text></g>
+<g transform="translate(38 62) rotate(-28)" fill="none" stroke-linecap="round"><path d="M0 0 H92 a9 9 0 0 1 0 18 H10" stroke="#8b9097" stroke-width="4"/><path d="M0 0 H92 a9 9 0 0 1 0 18 H10" stroke="#e4e7eb" stroke-width="1.5"/><circle cx="2" cy="9" r="9" stroke="#c3c7cd" stroke-width="3.5"/><rect x="82" y="-4" width="20" height="26" rx="5" fill="#9aa0a7" stroke="#6f747b" stroke-width="1.5"/></g>`}
+
+/* ---------- audio ---------- */
+let ctx=null,nb=null,curve=null,beat=null;
+function ac(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==='suspended')ctx.resume();return ctx}
+function noise(c){if(!nb){nb=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=c.createBufferSource();s.buffer=nb;return s}
+function env(c,g,t,v,len){g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len)}
+function kick(c,o,t){const s=c.createOscillator(),g=c.createGain();s.frequency.setValueAtTime(140,t);s.frequency.exponentialRampToValueAtTime(40,t+.12);env(c,g,t,1,.28);s.connect(g).connect(o);s.start(t);s.stop(t+.3)}
+function snare(c,o,t){const n=noise(c),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=1200;env(c,g,t,.55,.16);n.connect(f).connect(g).connect(o);n.start(t);n.stop(t+.2);
+  const s=c.createOscillator(),g2=c.createGain();s.type='triangle';s.frequency.value=190;env(c,g2,t,.3,.1);s.connect(g2).connect(o);s.start(t);s.stop(t+.12)}
+function hat(c,o,t,v){const n=noise(c),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=7000;env(c,g,t,v,.04);n.connect(f).connect(g).connect(o);n.start(t);n.stop(t+.06)}
+function bass(c,o,t,m){if(!curve){curve=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;curve[i]=(31*x)/(1+30*Math.abs(x))}}
+  const f=440*2**((m-69)/12),w=c.createWaveShaper(),lp=c.createBiquadFilter(),g=c.createGain();w.curve=curve;lp.type='lowpass';lp.frequency.value=1600;env(c,g,t,.16,.15);
+  [0,7].forEach(d=>{const s=c.createOscillator();s.type='sawtooth';s.frequency.value=f;s.detune.value=d;s.connect(w);s.start(t);s.stop(t+.17)});w.connect(lp).connect(g).connect(o)}
+const RIFF=[40,40,40,40,40,40,40,40, 40,40,40,40,40,40,43,43, 45,45,45,45,45,45,45,45, 47,47,47,47,45,45,43,43];
+function startBeat(){const c=ac();if(!c)return false;const m=c.createGain();m.gain.value=.75;const cp=c.createDynamicsCompressor();m.connect(cp).connect(c.destination);
+  const st=60/180/2;let step=0,next=c.currentTime+.06;
+  const id=setInterval(()=>{while(next<c.currentTime+.12){const s=step%32,b=s%8;if(b===0||b===4||(b===5&&s>=24))kick(c,m,next);if(b===2||b===6)snare(c,m,next);hat(c,m,next,b%2?.08:.16);bass(c,m,next,RIFF[s]);next+=st;step++}},25);
+  beat={id,m};return true}
+function stopBeat(){if(beat){clearInterval(beat.id);beat.m.gain.setTargetAtTime(0,ctx.currentTime,.03);beat=null}}
+function beep(){const c=ctx;if(!c)return;[0,.28,.56].forEach((d,i)=>{const t=c.currentTime+d,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=i===2?1320:880;env(c,g,t,.2,.22);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.24)})}
+
+/* ---------- timers ---------- */
+const TM={};
+function fmt(s){s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function tmEl(id){return document.querySelector(`[data-tm="${id}"]`)}
+function tmGet(id){const el=tmEl(id);if(!TM[id])TM[id]={dur:+el.dataset.sec,left:+el.dataset.sec,end:0};return TM[id]}
+function tmDraw(id){const t=tmGet(id),el=tmEl(id);el.querySelector('.dig').textContent=fmt(t.left);el.querySelector('[data-t=go]').textContent=t.end?'Pause':(t.left<t.dur&&t.left>0?'Fortsett':'Start')}
+setInterval(()=>{for(const id in TM){const t=TM[id];if(!t.end)continue;t.left=Math.max(0,(t.end-Date.now())/1000);if(t.left<=0){t.end=0;tmEl(id).classList.add('done');beep()}tmDraw(id)}},200);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-pre]');if(!b)return;const el=b.closest('[data-tm]'),id=el.dataset.tm,t=tmGet(id);ac();
+  if(b.dataset.pre){t.dur=t.left=+b.dataset.pre;t.end=0;t.lab=b.dataset.lab;el.classList.remove('done')}
+  else if(b.dataset.t==='go'){if(t.end){t.left=Math.max(0,(t.end-Date.now())/1000);t.end=0}else{if(t.left<=0)t.left=t.dur;el.classList.remove('done');t.end=Date.now()+t.left*1000}}
+  else{t.left=t.dur;t.end=0;el.classList.remove('done')}
+  tmDraw(id);if(id==='adm')send(t,b.dataset.t==='rs'?'reset':t.end?'run':'pause')});
+
+/* ---------- sync via ntfy ---------- */
+function post(o){return fetch(NT,{method:'POST',body:JSON.stringify(o)})}
+function send(t,mode){const o={k:'tm',mode,lab:t.lab||'Låt-forberedelse',dur:t.dur,left:t.left,end:t.end,ts:Date.now()};
+  post(o).then(r=>{$('#tx').textContent=r.ok?'Sendt til alle telefonene ✓':'Klarte ikke å sende (feil '+r.status+'). Telefonene bruker egne klokker.'},()=>{$('#tx').textContent='Fikk ikke kontakt med nettet. Telefonene bruker egne klokker.'})}
+let es=null,SY=null,syDone=false;const seen={};
+function listen(){if(es||!window.EventSource)return;es=new EventSource(NT+'/sse?since=3h');es.onmessage=e=>{let m,o;try{m=JSON.parse(e.data);if(m.event!=='message')return;o=JSON.parse(m.message)}catch(x){return}if(!o||typeof o!=='object')return;onSync(o);onHello(o,m)}}
+function onSync(o){if(o.k!=='tm'||typeof o.ts!=='number')return;if(SY&&o.ts<=SY.ts)return;SY={mode:String(o.mode),lab:String(o.lab).slice(0,40),dur:+o.dur||0,left:+o.left||0,end:+o.end||0,ts:o.ts};syDone=SY.mode==='run'&&SY.end<=Date.now();drawSync()}
+function drawSync(){const bar=$('#sync');if(!SY||SY.mode==='reset'||(SY.mode==='run'&&Date.now()-SY.end>90000)||(SY.mode==='pause'&&Date.now()-SY.ts>3*3600e3)){bar.hidden=true;return}
+  const left=SY.mode==='run'?Math.max(0,(SY.end-Date.now())/1000):SY.left;bar.hidden=false;$('#sy-l').textContent=SY.lab;$('#sy-d').textContent=fmt(left);
+  $('#sy-s').textContent=SY.mode==='pause'?'Pause':left<=0?'Tiden er ute!':'Dommerens klokke';bar.classList.toggle('done',SY.mode==='run'&&left<=0);
+  if(SY.mode==='run'&&left<=0&&!syDone){syDone=true;beep();navigator.vibrate?.([400,150,400])}}
+setInterval(()=>{if(cur&&!$('#v-p').hidden)drawSync()},250);
+function hello(id){try{if(sessionStorage.getItem('hei-'+id))return;sessionStorage.setItem('hei-'+id,'1')}catch(e){}post({k:'hei',who:id,ts:Date.now()}).catch(()=>{})}
+function onHello(o,m){if(o.k!=='hei'||!P[o.who])return;seen[o.who]=m.time*1000;$('#who').innerHTML=IDS.map(i=>`<span style="margin-right:14px;white-space:nowrap"><span class="live ${seen[i]?'on':''}"></span>${P[i].n}${seen[i]?' '+new Date(seen[i]).toLocaleTimeString('no',{hour:'2-digit',minute:'2-digit'}):''}</span>`).join('')}
+
+
+/* ---------- views ---------- */
+function show(v){['land','p','adm'].forEach(x=>$('#v-'+x).hidden=x!==v);window.scrollTo(0,0)}
+function route(){stopBeat();const h=location.hash.slice(1);
+  if(P[h])participant(h);else if(h==='dommer')admin();else{show('land');$('#land-t').innerHTML=ransom('JULEGRUMS CUPEN');$('#land-env').innerHTML=envSVG('2026')}}
+
+/* participant */
+let cur=null;
+function participant(id){cur=id;const p=P[id];show('p');listen();hello(id);
+  $('#p-t').innerHTML=ransom('JULEGRUMS CUPEN');$('#p-to').textContent='Til '+p.n;
+  $('#p-env').innerHTML=envSVG(p.n.toUpperCase());
+  $('#p-tema').textContent=p.tema;$('#p-gave').textContent=p.gave;
+  $('#p-ord').innerHTML=p.ord.map(w=>`<span class="word">${w}</span>`).join('');
+  const op=!!S.p.op[id];$('#p-hero').classList.toggle('open',op);$('#p-body').hidden=!op;$('#p-open').hidden=op;$('#p-intro').hidden=op;
+  const ul=!!S.p.ul[id];$('#r2-lock').hidden=ul;$('#r2-open').hidden=!ul;$('#r2-err').textContent=''}
+$('#sync').addEventListener('click',ac);
+$('#p-open').addEventListener('click',()=>{ac();S.p.op[cur]=true;save();$('#p-hero').classList.add('open');$('#p-open').hidden=true;$('#p-intro').hidden=true;
+  setTimeout(()=>{$('#p-body').hidden=false;$('#r1').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},1100)});
+$('#beat').addEventListener('click',e=>{const b=e.currentTarget;if(beat){stopBeat();b.textContent='Spill beat';b.setAttribute('aria-pressed','false')}else if(startBeat()){b.textContent='Stopp beat';b.setAttribute('aria-pressed','true')}});
+$('#r2-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(CODES.includes(v)){S.p.ul[cur]=true;save();$('#code').value='';participant(cur);$('#r2').scrollIntoView()}else $('#r2-err').textContent='Feil kodeord. Er du egentlig i duellen?'});
+
+/* admin */
+const sum=(o,c)=>c.reduce((s,[k])=>s+(o[k]||0),0);
+const full=(o,c)=>c.every(([k])=>o[k]>0);
+function seg(k,id,crit){const sc=S.a[k][id];return crit.map(([c,l])=>`<div class="crit"><span>${l}</span><div class="seg">${[1,2,3,4,5].map(v=>`<button class="sc" data-k="${k}" data-id="${id}" data-c="${c}" data-v="${v}" aria-pressed="${sc[c]===v}">${v}</button>`).join('')}</div></div>`).join('')}
+function leaders(ids,score){const t=ids.map(score),m=Math.max(...t);return ids.filter((_,i)=>t[i]===m)}
+function last(){return IDS.find(i=>i!==S.a.w1&&i!==S.a.w2)}
+
+function admin(){show('adm');listen();$('#a-t').innerHTML=ransom('DOMMERBORD');if(!S.a.link&&/^https:/.test(location.href))S.a.link=location.href.split('#')[0];$('#lnk').value=S.a.link||'';drawWheel();rAdm();if(S.a.link)mkqr()}
+function rAdm(){const a=S.a,F=IDS.filter(i=>i!==a.w1);
+  const r1full=IDS.every(i=>full(a.r1[i],C1)),r2full=a.w1&&F.every(i=>full(a.r2[i],C2));
+  const st=[['Runde 1',!!a.w1],['Duell',!!a.w2],['Straff',a.st!==null]];const ni=st.findIndex(s=>!s[1]);
+  $('#steps').innerHTML=st.map(([l,ok],i)=>`<li class="${ok?'ok':i===ni?'now':''}">${l}${ok?' – ferdig':''}</li>`).join('');
+  // R1
+  const L1=r1full?leaders(IDS,i=>sum(a.r1[i],C1)):[];
+  $('#a-r1').innerHTML=IDS.map(id=>{const lead=!a.w1&&L1.length===1&&L1[0]===id;
+    return `<div class="card ${lead?'lead':''}"><div class="ch"><h3>${P[id].n}</h3><b class="tot">${sum(a.r1[id],C1)}</b></div>${seg('r1',id,C1)}
+    ${a.w1===id?`<span class="tag">TRYGG</span><div style="margin-top:12px"><button data-act="un1">Angre</button></div>`:!a.w1?`<div style="margin-top:12px"><button class="${lead?'hot':''}" data-act="w1" data-id="${id}">${P[id].n} vant</button></div>`:''}</div>`}).join('');
+  $('#a-r1n').innerHTML=a.w1?'':!r1full?'<p class="note">Gi poeng til alle tre, så ser du hvem som leder.</p>':L1.length>1?`<p class="note">Likt på toppen mellom ${L1.map(i=>P[i].n).join(' og ')}. Du må velge – eller la dem skrike refrenget én gang til.</p>`:`<p class="note">${P[L1[0]].n} leder. Trykk på knappen for å gjøre det offisielt.</p>`;
+  // R2
+  if(!a.w1){$('#a-r2').innerHTML='<p>Kår vinneren av runde 1 først. Da dukker duellen opp her.</p>'}
+  else{const tot=i=>sum(a.r2[i],C2)+(a.folk===i?2:0);const L2=r2full?leaders(F,tot):[];
+    $('#a-r2').innerHTML=`<div class="code">Si til ${F.map(i=>P[i].n).join(' og ')}: kodeordet er<b>SNØSLAPS</b></div>
+    <div class="cards">${F.map(id=>`<div class="card ${!a.w2&&L2.length===1&&L2[0]===id?'lead':''}"><div class="ch"><h3>${P[id].n}</h3><b class="tot">${tot(id)}</b></div>${seg('r2',id,C2)}${a.folk===id?'<span class="tag">+2 BONUS</span>':''}${a.w2===id?'<span class="tag">TRYGG</span>':''}${a.w2&&a.w2!==id?'<span class="tag">TAR STRAFFEN</span>':''}</div>`).join('')}</div>
+    <p style="font-weight:800;margin-bottom:8px">Bonusstemme: ${P[a.w1].n} gir 2 poeng til</p>
+    <div class="row" style="margin-bottom:22px">${F.map(id=>`<button data-act="folk" data-id="${id}" aria-pressed="${a.folk===id}">${P[id].n}</button>`).join('')}</div>
+    ${a.w2?`<div class="row"><button data-act="un2">Angre duellen</button></div>`:`<button class="hot" data-act="w2">Avgjør duellen</button><p class="note" id="r2msg" style="margin-top:12px"></p>`}`}
+  // straff
+  const lo=a.w2?last():null;$('#sh').hidden=!lo;$('#sh-lock').hidden=!!lo;
+  if(lo){$('#sh-who').textContent=`${P[lo].n} tapte duellen og må snurre.`;$('#spin').hidden=a.st!==null;
+    $('#sh-res').innerHTML=a.st!==null?`<div class="tema" style="margin:0 0 14px"><small>Straffen</small><b>${ST[a.st][0]}</b></div><p style="font-size:18px">${ST[a.st][1]}</p><button data-act="unst">Snurr på nytt</button>`:''}
+  $('#wg').style.transform=`rotate(${a.rot}deg)`}
+
+function ov(t,b,s){$('#ov-t').textContent=t;$('#ov-b').innerHTML=ransom(b);$('#ov-s').textContent=s;$('#ov').hidden=false;$('#ov-x').focus()}
+$('#ov-x').addEventListener('click',()=>$('#ov').hidden=true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true});
+
+$('#v-adm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=S.a,d=b.dataset;
+  if(d.k){a[d.k][d.id][d.c]=+d.v}
+  else if(d.act==='w1'){a.w1=d.id;a.folk=null;a.w2=null;a.st=null;ov('Runde 1 er avgjort',P[d.id].n.toUpperCase(),'er trygg og slipper reklameduellen. Nå er du meddommer med én bonusstemme.')}
+  else if(d.act==='un1'){a.w1=null;a.folk=null;a.w2=null;a.st=null}
+  else if(d.act==='folk'){a.folk=a.folk===d.id?null:d.id}
+  else if(d.act==='w2'){const F=IDS.filter(i=>i!==a.w1);const tot=i=>sum(a.r2[i],C2)+(a.folk===i?2:0);
+    if(!F.every(i=>full(a.r2[i],C2))){$('#r2msg').textContent='Gi poeng i alle tre kategoriene først.';return}
+    const L=leaders(F,tot);if(L.length>1){$('#r2msg').textContent='Helt likt! Bruk bonusstemmen, eller la dem rope slagordet sitt én gang til.';return}
+    a.w2=L[0];a.st=null;const lo=last();ov('Reklameduellen er avgjort',P[lo].n.toUpperCase(),`tapte duellen ${tot(lo)}–${tot(L[0])} og må snurre straffehjulet.`)}
+  else if(d.act==='un2'){a.w2=null;a.st=null}
+  else if(d.act==='unst'){a.st=null}
+  else return;
+  save();rAdm()});
+
+function drawWheel(){const R=140,pt=(deg,r)=>{const t=deg*Math.PI/180;return [(r*Math.sin(t)).toFixed(2),(-r*Math.cos(t)).toFixed(2)]};
+  const fills=['#151012','#f6f1e7','#6e0817','#f6f1e7','#151012','#f6f1e7'],ink=['#f6f1e7','#151012','#f6f1e7','#c8102e','#f6f1e7','#151012'];
+  $('#wg').innerHTML=`<circle r="${R+8}" fill="#151012"/>`+ST.map(([l],i)=>{const a0=i*60,a1=a0+60,[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R);
+    return `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${fills[i]}"/><text transform="rotate(${a0+30}) translate(0 -88)" text-anchor="middle" fill="${ink[i]}">${l}</text>`}).join('')+
+    `<circle r="22" fill="#c8102e" stroke="#f6f1e7" stroke-width="4"/>`}
+let spinning=false;
+$('#spin').addEventListener('click',()=>{if(spinning)return;spinning=true;const a=S.a,i=Math.floor(Math.random()*ST.length);
+  const r=a.rot-(a.rot%360)+360*5+(360-(i*60+30))+(Math.random()*30-15);
+  const g=$('#wg');g.classList.add('spin');a.rot=r;g.style.transform=`rotate(${r}deg)`;$('#spin').hidden=true;
+  setTimeout(()=>{g.classList.remove('spin');a.st=i;spinning=false;save();rAdm();ov('Straffen for '+P[last()].n,ST[i][0].toUpperCase(),ST[i][1])},3800)});
+
+function mkqr(){const raw=$('#lnk').value.trim().split('#')[0];S.a.link=raw;save();const box=$('#qrs');box.innerHTML='';
+  if(!raw)return;if(typeof qrcode!=='function'){box.textContent='Klarte ikke å laste QR-biblioteket. Prøv å laste siden på nytt.';return}
+  IDS.forEach(id=>{const url=raw+'#'+id,q=qrcode(0,'M');q.addData(url);q.make();
+    const d=document.createElement('div');d.className='qr';d.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});
+    const h=document.createElement('h3');h.textContent='Til '+P[id].n;const c=document.createElement('code');c.textContent=url;
+    const b=document.createElement('button');b.textContent='Kopier lenke';b.addEventListener('click',()=>{navigator.clipboard?.writeText(url).then(()=>b.textContent='Kopiert',()=>b.textContent='Kunne ikke kopiere')});
+    d.prepend(h);d.append(c,b);box.append(d)})}
+$('#mkqr').addEventListener('click',mkqr);
+
+$('#rs1').addEventListener('click',()=>{$('#rs-c').hidden=false});
+$('#rs3').addEventListener('click',()=>{$('#rs-c').hidden=true});
+$('#rs2').addEventListener('click',()=>{const link=S.a.link;S.a=def().a;S.a.link=link;save();$('#rs-c').hidden=true;rAdm()});
+
+/* boot */
+function start(d){let ls=null;try{ls=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  S=merge(d&&d.a?d:ls);window.claude?.hot?.snapshot?.(()=>S);route();addEventListener('hashchange',route)}
+const H=window.claude?.hot;H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
