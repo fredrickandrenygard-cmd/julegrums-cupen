@@ -40,7 +40,7 @@ def pin(c,x,y,s=1,rot=-28):
     col(c,(0.6,0.63,0.66));c.setStrokeColorRGB(0.43,0.45,0.48);c.setLineWidth(.6);c.roundRect(30,-9.5,8,11,2,stroke=1,fill=1)
     c.restoreState()
 def qr(c,url,x,y,size):
-    q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,border=0);q.add_data(url);q.make(fit=True)
+    q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,border=0,mask_pattern={'natalie':3,'jim':1,'anita':1}[url.split('#')[1]]);q.add_data(url);q.make(fit=True)
     m=q.get_matrix();n=len(m);u=size/n;col(c,BLK)
     for r,row in enumerate(m):
         for k,v in enumerate(row):
