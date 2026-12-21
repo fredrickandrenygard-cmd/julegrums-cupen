@@ -127,6 +127,8 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 .lvrow .pts{font-family:'Archivo Black',Impact,sans-serif;font-size:28px;line-height:1}
 .lvrow.me b{color:var(--red)}.lvrow .tag{margin:0}
 .lv h3{margin:22px 0 4px}
+#v-adm.syncing button{opacity:.45;cursor:wait}
+#v-adm.syncing::before{content:"Henter konkurransen fra serveren …";position:fixed;top:0;left:0;right:0;z-index:45;background:var(--blk);color:var(--snow);text-align:center;padding:10px;font-weight:800}
 #ov{position:fixed;inset:0;z-index:50;background:var(--red);color:var(--snow);display:grid;place-items:center;padding:24px;text-align:center;overflow:auto}
 #ov .in{max-width:760px}
 #ov-t{font-weight:800;font-size:20px;margin-bottom:10px}
@@ -230,7 +232,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
         </div>
       </div>
     </section>
-    <section class="band red"><div class="wrap"><p style="margin:0;font-weight:800">Lykke til. Nissen ser deg. Og han er skuffet allerede.</p></div></section>
+    <section class="band red"><div class="wrap"><p style="margin:0;font-weight:800">Lykke til. Nissen ser deg. Og han er skuffet allerede.</p><p class="small" style="margin:8px 0 0;opacity:.7">Versjon 4</p></div></section>
   </div>
 </main>
 
@@ -249,6 +251,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
       <h2>Styring</h2>
       <div class="row"><button class="hot" id="op-all">Åpne konvoluttene for alle</button><button id="show" aria-pressed="true">Vis poeng live</button></div>
       <p class="small" id="net" style="margin:14px 0 0">Kobler til …</p>
+      <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 4</p>
       <h3 style="margin-top:20px">Tilkoblet</h3>
       <p id="who">Ingen har åpnet siden sin ennå.</p>
     </div>
@@ -361,9 +364,9 @@ const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 let S;
 
-function def(){const r1={},r2={};IDS.forEach(i=>{r1[i]={e:0,j:0,p:0};r2[i]={o:0,h:0,f:0}});return{a:{r1,r2,w1:null,folk:null,w2:null,st:null,rot:0,link:'',tm:null,open:false,show:true,ov:null,rid:Math.random().toString(36).slice(2,10)},p:{op:{},ul:{}}}}
+function def(){const r1={},r2={};IDS.forEach(i=>{r1[i]={e:0,j:0,p:0};r2[i]={o:0,h:0,f:0}});return{a:{r1,r2,w1:null,folk:null,w2:null,st:null,rot:0,link:'',tm:null,open:false,show:true,ov:null,rid:Math.random().toString(36).slice(2,10)},p:{op:{},ul:{},ulr:{}}}}
 function merge(x){const d=def();if(!x||typeof x!=='object'||!x.a)return d;const a=x.a,p=x.p||{};
-  d.a={...d.a,...a,r1:{...d.a.r1,...(a.r1||{})},r2:{...d.a.r2,...(a.r2||{})}};d.p={rid:typeof p.rid==='string'?p.rid:'',op:{...(p.op||{})},ul:{...(p.ul||{})}};return d}
+  d.a={...d.a,...a,r1:{...d.a.r1,...(a.r1||{})},r2:{...d.a.r2,...(a.r2||{})}};d.p={op:{...(p.op||{})},ul:{...(p.ul||{})},ulr:{...(p.ulr||{})}};return d}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(MODE==='adm')pub()}
 let MODE=null;
 
@@ -421,12 +424,13 @@ function pill(cls,t){const p=$('#pill');p.hidden=false;p.className='pill '+cls;p
 function netChanged(){const n=CL.filter(c=>c.connected).length;pill(n?'on':'off',n?'Live':'Frakoblet – prøver igjen');
   $('#net').textContent=CL.map((c,i)=>'Server '+(i+1)+': '+(c.connected?'tilkoblet ✓':'ikke tilkoblet')).join(' · ')+(n?'':'. Sjekk nettet. Alt virker lokalt likevel.')}
 function pubAll(t,o){const m=JSON.stringify(o);CL.forEach(c=>{if(c.connected)c.publish(t,m,{qos:1,retain:true})})}
-function pub(){if(MODE!=='adm')return;const a=S.a;lastPub=Math.max(Date.now(),lastPub+1);
+let admReady=true;
+function pub(){if(MODE!=='adm'||!admReady)return;const a=S.a;lastPub=Math.max(Date.now(),lastPub+1);
   pubAll(TOP+'/state',{v:1,ts:lastPub,rid:a.rid,open:a.open,show:a.show,r1:a.show?a.r1:null,r2:a.show?a.r2:null,w1:a.w1,folk:a.folk,w2:a.w2,st:a.st,tm:a.tm,ov:a.ov})}
 function hello(){if(MODE==='p'&&cur)pubAll(TOP+'/hei/'+cur,{ts:Date.now()})}
 function net(){if(CL.length)return;if(typeof mqtt==='undefined'){pill('off','Ingen live-kobling');return}pill('','Kobler til …');
   CL=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'jgc'+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000,keepalive:30});
-    c.on('connect',()=>{c.subscribe(TOP+'/#',{qos:1});netChanged();if(MODE==='adm')pub();else hello()});
+    c.on('connect',()=>{c.subscribe(TOP+'/#',{qos:1});netChanged();if(MODE==='adm'){if(admReady)pub();else setTimeout(()=>{if(!admReady){admReady=true;pub();$('#v-adm').classList.remove('syncing')}},3000)}else hello()});
     c.on('close',netChanged);c.on('offline',netChanged);c.on('error',()=>{});
     c.on('message',(t,m)=>{let o;try{o=JSON.parse(m.toString())}catch(e){return}if(!o||typeof o!=='object')return;
       if(t===TOP+'/state')onState(o);else if(t.startsWith(TOP+'/hei/'))onHello(t.slice(TOP.length+5),o)});
@@ -440,7 +444,9 @@ function onState(o){if(typeof o.ts!=='number'||(L&&o.ts<=L.ts))return;const t=o.
     tm:t?{mode:['run','pause','reset'].includes(t.mode)?t.mode:'reset',lab:LAB[t.lab]?t.lab:'p1',dur:+t.dur||0,left:+t.left||0,end:+t.end||0,ts:+t.ts||0}:null,
     ov:o.ov&&['w1','w2','st'].includes(o.ov.k)?{k:o.ov.k,ts:+o.ov.ts||0}:null};
   if(L.w2&&L.w2===L.w1)L.w2=null;
-  if(MODE==='p')applyState()}
+  if(MODE==='p')applyState();
+  else if(MODE==='adm'&&!admReady){admReady=true;adopt(L);restoreTm();rAdm();save();$('#v-adm').classList.remove('syncing')}}
+function adopt(x){const a=S.a;a.rid=x.rid||a.rid;a.open=x.open;a.show=x.show;if(x.r1)a.r1=x.r1;if(x.r2)a.r2=x.r2;a.w1=x.w1;a.folk=x.folk;a.w2=x.w2;a.st=x.st;a.tm=x.tm;a.ov=null}
 function onHello(id,o){if(!P[id]||typeof o.ts!=='number')return;seen[id]=o.ts;
   $('#who').innerHTML=IDS.map(i=>{const on=seen[i]&&Date.now()-seen[i]<6*3600e3;return `<span style="margin-right:16px;white-space:nowrap"><span class="live ${on?'on':''}"></span>${P[i].n}${on?' kl. '+new Date(seen[i]).toLocaleTimeString('no',{hour:'2-digit',minute:'2-digit'}):''}</span>`}).join('')}
 function lastOf(s){return IDS.find(i=>i!==s.w1&&i!==s.w2)}
@@ -449,9 +455,10 @@ function ovText(k,s,me){const others=IDS.filter(i=>i!==s.w1).map(i=>P[i].n).join
   if(k==='w2')return me===lo?['Reklameduellen er avgjort','DET BLE DEG','Du tapte duellen og må snurre straffehjulet. Dommeren er lei seg. Litt.']:['Reklameduellen er avgjort',P[lo].n.toUpperCase(),'tapte duellen og må snurre straffehjulet.'];
   return ['Straffen for '+P[lo].n,ST[s.st][0].toUpperCase(),ST[s.st][1]]}
 function applyState(){const s=L;
-  if(s.rid&&S.p.rid!==s.rid){if(S.p.rid&&!s.open)closeEnv();S.p.rid=s.rid;save()}
+  const m=S.p.op[cur];if(s.rid&&m){if(m==='?'){S.p.op[cur]=s.rid;save()}else if(m!==s.rid){if(s.open){S.p.op[cur]=s.rid;save()}else closeEnv()}}
   if(s.tm&&s.tm.ts!==syTs){syTs=s.tm.ts;syDone=s.tm.mode!=='run'||s.tm.end<=Date.now()}drawSync();
   if(s.open&&!S.p.op[cur])openEnv();
+  if(s.rid&&S.p.ulr&&S.p.ulr[cur]&&S.p.ulr[cur]!==s.rid){S.p.ul[cur]=false;S.p.ulr[cur]='';save()}
   r2view();rLive();
   if(s.ov&&s.ov.ts>lastOv){lastOv=s.ov.ts;const ok=(s.ov.k==='w1'&&s.w1)||(s.ov.k==='w2'&&s.w2)||(s.ov.k==='st'&&s.w2&&s.st!==null);
     if(ok&&Date.now()-s.ov.ts<120000){const [t,b,x]=ovText(s.ov.k,s,cur);ov(t,b,x);beep();navigator.vibrate?.(200)}}}
@@ -490,12 +497,12 @@ function participant(id){cur=id;MODE='p';const p=P[id];show('p');net();hello();
 $('#sync').addEventListener('click',ac);
 function closeEnv(){S.p.op[cur]=false;S.p.ul[cur]=false;save();stopBeat();$('#beat').textContent='Spill beat';$('#beat').setAttribute('aria-pressed','false');
   $('#p-hero').classList.remove('open');$('#p-body').hidden=true;$('#p-open').hidden=false;$('#p-intro').hidden=false;$('#ov').hidden=true;window.scrollTo(0,0)}
-function openEnv(){if(S.p.op[cur]&&!$('#p-body').hidden)return;S.p.op[cur]=true;save();$('#p-hero').classList.add('open');$('#p-open').hidden=true;$('#p-intro').hidden=true;
+function openEnv(){const stamp=L&&L.rid?L.rid:'?';if(S.p.op[cur]&&!$('#p-body').hidden){if(S.p.op[cur]!==stamp&&stamp!=='?'){S.p.op[cur]=stamp;save()}return}S.p.op[cur]=stamp;save();$('#p-hero').classList.add('open');$('#p-open').hidden=true;$('#p-intro').hidden=true;
   setTimeout(()=>{$('#p-body').hidden=false;$('#r1').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},1100)}
 $('#p-open').addEventListener('click',()=>{ac();openEnv()});
 $('#beat').addEventListener('click',e=>{const b=e.currentTarget;if(beat){stopBeat();b.textContent='Spill beat';b.setAttribute('aria-pressed','false')}else if(startBeat()){b.textContent='Stopp beat';b.setAttribute('aria-pressed','true')}});
 $('#r2-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#code').value.trim().toUpperCase().replace(/\s+/g,'');
-  if(CODES.includes(v)){S.p.ul[cur]=true;save();$('#code').value='';r2view();$('#r2').scrollIntoView()}else $('#r2-err').textContent='Feil kodeord. Er du egentlig i duellen?'});
+  if(CODES.includes(v)){S.p.ul[cur]=true;S.p.ulr=S.p.ulr||{};S.p.ulr[cur]=L&&L.rid?L.rid:'';save();$('#code').value='';r2view();$('#r2').scrollIntoView()}else $('#r2-err').textContent='Feil kodeord. Er du egentlig i duellen?'});
 
 /* admin */
 const sum=(o,c)=>c.reduce((s,[k])=>s+(o[k]||0),0);
@@ -504,7 +511,7 @@ function seg(k,id,crit){const sc=S.a[k][id];return crit.map(([c,l])=>`<div class
 function leaders(ids,score){const t=ids.map(score),m=Math.max(...t);return ids.filter((_,i)=>t[i]===m)}
 function last(){return IDS.find(i=>i!==S.a.w1&&i!==S.a.w2)}
 
-function admin(){MODE='adm';show('adm');net();restoreTm();pub();$('#a-t').innerHTML=ransom('DOMMERBORD');if(!S.a.link&&/^https:/.test(location.href))S.a.link=location.href.split('#')[0];$('#lnk').value=S.a.link||'';drawWheel();rAdm();if(S.a.link)mkqr()}
+function admin(){MODE='adm';show('adm');net();restoreTm();pub();if(!admReady){$('#v-adm').classList.add('syncing');setTimeout(()=>{if(!admReady){admReady=true;pub()}$('#v-adm').classList.remove('syncing')},5000)}$('#a-t').innerHTML=ransom('DOMMERBORD');if(!S.a.link&&/^https:/.test(location.href))S.a.link=location.href.split('#')[0];$('#lnk').value=S.a.link||'';drawWheel();rAdm();if(S.a.link)mkqr()}
 function restoreTm(){const T=S.a.tm,t=tmGet('adm');if(T){t.dur=T.dur||600;t.lab=T.lab;t.left=T.mode==='run'?Math.max(0,(T.end-Date.now())/1000):T.mode==='reset'?t.dur:T.left;t.end=T.mode==='run'&&T.end>Date.now()?T.end:0}tmDraw('adm')}
 function rAdm(){const a=S.a,F=IDS.filter(i=>i!==a.w1);
   $('#op-all').textContent=a.open?'Konvoluttene er åpnet ✓ (angre)':'Åpne konvoluttene for alle';$('#op-all').className=a.open?'':'hot';
@@ -536,6 +543,7 @@ function ov(t,b,s){$('#ov-t').textContent=t;$('#ov-b').innerHTML=ransom(b);$('#o
 $('#ov-x').addEventListener('click',()=>$('#ov').hidden=true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true});
 
+$('#v-adm').addEventListener('click',e=>{if(!admReady){e.stopPropagation();e.preventDefault()}},true);
 $('#v-adm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=S.a,d=b.dataset;
   if(d.k){a[d.k][d.id][d.c]=+d.v}
   else if(d.act==='w1'){a.w1=d.id;a.folk=null;a.w2=null;a.st=null;a.ov={k:'w1',ts:Date.now()};ov(...ovText('w1',a,null))}
@@ -578,7 +586,7 @@ $('#rs2').addEventListener('click',()=>{const link=S.a.link;S.a=def().a;S.a.link
 
 /* boot */
 function start(d){let ls=null;try{ls=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
-  S=merge(d&&d.a?d:ls);window.claude?.hot?.snapshot?.(()=>S);route();addEventListener('hashchange',route)}
+  S=merge(d&&d.a?d:ls);admReady=!!(S.a&&ls&&ls.a&&ls.a.rid);window.claude?.hot?.snapshot?.(()=>S);route();addEventListener('hashchange',route)}
 const H=window.claude?.hot;H?.ready?H.ready(start):start(H?.data??{});
 }
 </script>
