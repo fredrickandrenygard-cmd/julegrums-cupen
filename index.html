@@ -7,29 +7,34 @@
 <meta name="claude:search" content="A punk-themed Christmas family game: each player opens a personal digital envelope with a song task, forced words, a countdown timer and a built-in punk drum beat, then a locked ad-pitch round. A judge view scores each round, declares who is safe, and spins a penalty wheel for the last one standing. Red, black and white ransom-note zine look; a party game scoreboard and knockout contest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&family=Rubik+Dirt&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&family=Playfair+Display:ital,wght@0,700;0,900;1,900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--red:#c8102e;--deep:#6e0817;--blk:#151012;--ash:#241c1e;--snow:#f6f1e7;--paper:#e9e2d3;--pin:#c3c7cd}
+:root{color-scheme:dark;--gold:#d4ad4f;--pine:#1f4a35;--red:#a3172d;--deep:#5a0e19;--blk:#0f2219;--ash:#183628;--snow:#f6eedb;--paper:#ece2c8;--pin:#c3c7cd}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--blk);color:var(--snow);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Rubik Dirt','Archivo Black',Impact,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .45em}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:900;line-height:1.08;letter-spacing:-.01em;margin:0 0 .45em}
 h1{font-size:clamp(34px,8vw,52px)}h2{font-size:clamp(30px,6vw,44px)}h3{font-size:24px;margin:0}
 p{margin:0 0 .8em;max-width:66ch}
+h2::after{content:"✦";display:block;width:110px;margin-top:.28em;text-align:center;color:var(--gold);font:16px/1 Georgia,serif;background:linear-gradient(var(--gold),var(--gold)) 0 50%/40px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) 100% 50%/40px 2px no-repeat}
+.paper h2::after{color:var(--red)}
+.red{background:var(--red) repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 14px,transparent 14px 28px)}
+.ash,.blkband{background-image:radial-gradient(rgba(212,173,79,.10) 1.2px,transparent 1.6px);background-size:26px 26px}
+.red,.ash,.blkband,.paper{border-top:3px solid var(--gold)}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1040px;margin:0 auto}
-.red{background:var(--red)}.ash{background:var(--ash)}.paper{background:var(--snow);color:var(--blk)}
+.ash{background-color:var(--ash)}.paper{background:var(--snow);color:var(--blk)}
 [hidden]{display:none!important}
 button,input{font:inherit}
-button{font-weight:800;min-height:44px;padding:10px 18px;border:3px solid var(--blk);background:var(--snow);color:var(--blk);border-radius:2px;cursor:pointer;box-shadow:4px 4px 0 var(--blk);touch-action:manipulation}
+button{font-weight:800;min-height:44px;padding:10px 18px;border:3px solid var(--blk);background:var(--snow);color:var(--blk);border-radius:6px;cursor:pointer;box-shadow:4px 4px 0 var(--blk);touch-action:manipulation}
 button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--blk)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--snow);outline-offset:3px}
 .paper button:focus-visible,.paper input:focus-visible{outline-color:var(--red)}
 button.hot{background:var(--red);color:var(--snow)}
-button.dark{background:var(--blk);color:var(--snow);border-color:var(--snow);box-shadow:4px 4px 0 var(--red)}
+button.dark{background:var(--blk);color:var(--snow);border-color:var(--gold);box-shadow:4px 4px 0 var(--gold)}
 button[aria-pressed=true]{background:var(--red);color:var(--snow)}
-input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--blk);background:#fff;color:var(--blk);border-radius:2px;width:100%}
+input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--blk);background:#fff;color:var(--blk);border-radius:6px;width:100%}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .muted{opacity:.75}
 .small{font-size:14px}
@@ -38,9 +43,9 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 .rn{display:inline-block;font-family:'Archivo Black',Impact,sans-serif;padding:0 .1em;margin:.04em .02em;line-height:1.1;transform:rotate(var(--r))}
 .r0{background:var(--snow);color:var(--blk);--r:-4deg}
 .r1{background:var(--blk);color:var(--snow);--r:3deg}
-.r2{background:var(--snow);color:var(--red);--r:2deg;font-family:'Rubik Dirt',Impact,sans-serif}
+.r2{background:var(--snow);color:var(--red);--r:2deg;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:900}
 .r3{background:var(--deep);color:var(--snow);--r:-2deg}
-.r4{background:var(--pin);color:var(--blk);--r:5deg}
+.r4{background:var(--gold);color:var(--blk);--r:5deg}
 .sp{display:inline-block;width:.35em}
 .ransom{font-size:clamp(30px,8vw,56px);margin:0 0 .3em;line-height:1.2}
 
@@ -52,28 +57,29 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 .open #flap{transform:scaleY(-1)}
 #letter{transition:transform .7s .4s}
 .open #letter{transform:translateY(-58px)}
-.to{font-family:'Rubik Dirt',Impact,sans-serif;font-size:clamp(40px,10vw,72px);line-height:1;margin:.1em 0 .3em}
+.to{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-style:italic;font-size:clamp(40px,10vw,72px);line-height:1;margin:.1em 0 .3em}
 
 /* task blocks */
-.tema{background:var(--snow);color:var(--blk);padding:18px 20px;margin:18px 0;border:3px solid var(--blk);box-shadow:6px 6px 0 var(--red)}
+.tema{background:var(--snow);color:var(--blk);padding:18px 20px;margin:18px 0;border:3px solid var(--blk);border-radius:8px;box-shadow:6px 6px 0 var(--gold);outline:1px dashed var(--red);outline-offset:-9px}
 .tema small{display:block;font-weight:800;font-size:14px;margin-bottom:2px}
-.tema b{font-family:'Rubik Dirt',Impact,sans-serif;font-weight:400;font-size:clamp(26px,6vw,38px);line-height:1.1}
-.paper .tema{box-shadow:6px 6px 0 var(--red)}
+.tema b{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-style:italic;font-size:clamp(26px,6vw,38px);line-height:1.1}
+.paper .tema{box-shadow:6px 6px 0 var(--pine)}
 .words{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 22px}
-.word{font-family:'Archivo Black',Impact,sans-serif;font-size:22px;padding:6px 14px;background:var(--red);color:var(--snow);border:3px solid var(--snow);transform:rotate(-2deg)}
-.word:nth-child(2){transform:rotate(2.5deg);background:var(--snow);color:var(--blk)}
+.word{font-family:'Archivo Black',Impact,sans-serif;font-size:22px;padding:6px 14px;background:var(--red);color:var(--snow);border:3px solid var(--gold);border-radius:6px;transform:rotate(-2deg)}
+.word:nth-child(2){transform:rotate(2.5deg);background:var(--pine);color:var(--snow)}
 .word:nth-child(3){transform:rotate(-1deg)}
 .rules{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px;max-width:66ch}
 .rules li{padding-left:28px;position:relative}
-.rules li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;background:var(--red);transform:rotate(45deg)}
+.rules li::before{content:"✦";position:absolute;left:0;top:0;color:var(--gold);font-size:18px;line-height:1.4}
+.paper .rules li::before{color:var(--red)}
 .tools{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-.box{border:3px solid currentColor;padding:18px;background:rgba(0,0,0,.18)}
+.box{border:3px solid currentColor;border-radius:8px;padding:18px;background:rgba(0,0,0,.18)}
 .paper .box{background:#fff}
 
 /* timer */
 .dig{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(56px,15vw,96px);line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 14px}
 .tm.done .dig,.mirror.done .dig{color:var(--red);animation:blink .5s steps(2) 6}
-.ash .tm.done .dig,.blkband .tm.done .dig,.blkband .mirror.done .dig{color:#ff4d5e}
+.ash .tm.done .dig,.blkband .tm.done .dig,.blkband .mirror.done .dig{color:#ff6b78}
 @keyframes blink{50%{opacity:.15}}
 .pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .pre button{padding:6px 12px;min-height:44px;font-size:15px}
@@ -88,9 +94,9 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 .steps li.ok{background:var(--snow);color:var(--blk)}
 .steps li.now{background:var(--blk);color:var(--snow);border-color:var(--blk)}
 .cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));margin:18px 0}
-.card{background:var(--ash);border:3px solid var(--snow);padding:16px;position:relative}
+.card{background:var(--ash);border:3px solid var(--snow);border-radius:8px;padding:16px;position:relative}
 .paper .card{background:#fff;border-color:var(--blk)}
-.card.lead{border-color:var(--red);box-shadow:6px 6px 0 var(--red)}
+.card.lead{border-color:var(--gold);box-shadow:6px 6px 0 var(--gold)}
 .card.safe{opacity:.55}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
 .tot{font-family:'Archivo Black',Impact,sans-serif;font-size:40px;line-height:1}
@@ -99,9 +105,9 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .sc{padding:0;min-height:44px;box-shadow:none;border-width:2px}
 .ash .sc{border-color:var(--snow)}
-.tag{display:inline-block;font-family:'Archivo Black',Impact,sans-serif;background:var(--red);color:var(--snow);padding:2px 10px;transform:rotate(-3deg);margin-top:10px}
+.tag{display:inline-block;font-family:'Archivo Black',Impact,sans-serif;background:var(--red);color:var(--snow);padding:2px 10px;border:2px solid var(--gold);border-radius:4px;transform:rotate(-3deg);margin-top:10px}
 .note{font-weight:800;font-size:18px;margin:6px 0 14px}
-.code{background:var(--blk);color:var(--snow);padding:16px 18px;margin:0 0 18px;border:3px solid var(--red)}
+.code{background:var(--blk);color:var(--snow);padding:16px 18px;margin:0 0 18px;border:3px solid var(--gold);border-radius:8px}
 .code b{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(30px,8vw,44px);letter-spacing:.04em;display:block}
 .wheelwrap{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);align-items:center}
 @media(min-width:760px){.wheelwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -122,7 +128,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 .live.on{background:#1f9d55}
 .pill{position:fixed;left:12px;bottom:12px;z-index:40;background:var(--blk);color:var(--snow);border:2px solid var(--snow);padding:5px 12px;font-size:13px;font-weight:800;border-radius:999px}
 .pill::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e0a100;margin-right:7px;vertical-align:1px}
-.pill.on::before{background:#22b35e}.pill.off::before{background:#ff4d5e}
+.pill.on::before{background:#22b35e}.pill.off::before{background:#ff6b78}
 .lvrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:2px solid var(--blk)}
 .lvrow .pts{font-family:'Archivo Black',Impact,sans-serif;font-size:28px;line-height:1}
 .lvrow.me b{color:var(--red)}.lvrow .tag{margin:0}
@@ -130,8 +136,8 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
 .flau{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-weight:800;margin:-4px 0 18px}
 .flau span{margin-right:4px}.flau b{margin-left:6px}
 .flau i{display:inline-block;width:24px;height:14px;border:2px solid currentColor;transform:skewX(-18deg)}
-.flau i.on{background:var(--red);border-color:var(--red)}
-.paper .flau i.on{background:var(--red)}
+.flau i.on{background:var(--gold);border-color:var(--gold)}
+.paper .flau i.on{background:var(--red);border-color:var(--red)}
 #v-adm.syncing button{opacity:.45;cursor:wait}
 #v-adm.syncing::before{content:"Henter konkurransen fra serveren …";position:fixed;top:0;left:0;right:0;z-index:45;background:var(--blk);color:var(--snow);text-align:center;padding:10px;font-weight:800}
 #ov{position:fixed;inset:0;z-index:50;background:var(--red);color:var(--snow);display:grid;place-items:center;padding:24px;text-align:center;overflow:auto}
@@ -233,10 +239,10 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
               <p class="small mst" style="margin:0">Dommeren starter klokka.</p>
             </div>
             <div class="box">
-              <b>Komp: Oslo-rock, punkrock eller hardcore</b>
+              <b>Kompet: tre låter å synge til</b>
               <p class="small" style="margin:6px 0 14px">Ferdig innspilt komp med ekte trommer, fuzz-gitar og bass: firetelling, intro, vers, refreng og slutt. Skru volumet helt opp, eller koble til en høyttaler.</p>
-              <div class="row"><button class="hot" id="beat" aria-pressed="false">Spill</button><button id="bstyle">Bytt til Punkrock</button></div>
-              <p class="small" id="bstat" style="margin:12px 0 0;font-weight:800" aria-live="polite">Valgt: Oslo-rock · 152 BPM · garasjerock: fuzz-riff, vers og refreng</p>
+              <div class="row"><button class="hot" id="beat" aria-pressed="false">Spill</button><button id="bstyle">Bytt til Pepperkakepunk</button></div>
+              <p class="small" id="bstat" style="margin:12px 0 0;font-weight:800" aria-live="polite">Valgt: Nissens garasje · 152 BPM · skitten garasjerock med fuzz-riff</p>
               <p class="small" style="margin:6px 0 0">Første gang kan det ta et par sekunder før lyden starter.</p>
             </div>
           </div>
@@ -252,7 +258,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
         <ul class="rules" id="p-st"></ul>
       </div>
     </section>
-    <section class="band red"><div class="wrap"><p style="margin:0;font-weight:800">Lykke til. Nissen ser deg. Og han er skuffet allerede.</p><p class="small" style="margin:8px 0 0;opacity:.7">Versjon 8</p></div></section>
+    <section class="band red"><div class="wrap"><p style="margin:0;font-weight:800">Lykke til. Nissen ser deg. Og han er skuffet allerede.</p><p class="small" style="margin:8px 0 0;opacity:.7">Versjon 9</p></div></section>
   </div>
 </main>
 
@@ -271,7 +277,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
       <h2>Styring</h2>
       <div class="row"><button class="hot" id="op-all">Åpne konvoluttene for alle</button><button id="show" aria-pressed="true">Vis poeng live</button></div>
       <p class="small" id="net" style="margin:14px 0 0">Kobler til …</p>
-      <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 8</p>
+      <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 9</p>
       <h3 style="margin-top:20px">Tilkoblet</h3>
       <p id="who">Ingen har åpnet siden sin ennå.</p>
     </div>
@@ -315,7 +321,7 @@ input{font-size:16px;min-height:48px;padding:10px 14px;border:3px solid var(--bl
       <h2>Straffehjulet</h2>
       <p id="sh-lock">Hjulet låses opp når punk-duellen er avgjort.</p>
       <div class="wheelwrap" id="sh" hidden>
-        <svg id="wheel" viewBox="-160 -170 320 330" role="img" aria-label="Straffehjul"><g id="wg"></g><path d="M-14 -166 L14 -166 L0 -138 Z" fill="#151012" stroke="#f6f1e7" stroke-width="3"/></svg>
+        <svg id="wheel" viewBox="-160 -170 320 330" role="img" aria-label="Straffehjul"><g id="wg"></g><path d="M-14 -166 L14 -166 L0 -138 Z" fill="#0f2219" stroke="#f6eedb" stroke-width="3"/></svg>
         <div>
           <p class="note" id="sh-who"></p>
           <button class="dark" id="spin">Snurr hjulet</button>
@@ -396,15 +402,15 @@ function ransom(t){let k=0;return t.split(' ').map(w=>`<span style="white-space:
 
 function envSVG(name){return `
 <ellipse cx="160" cy="236" rx="138" ry="10" fill="rgba(0,0,0,.35)"/>
-<g id="letter"><rect x="40" y="40" width="240" height="150" fill="#fff"/><text x="160" y="80" text-anchor="middle" font-family="Archivo Black,Impact" font-size="18" fill="#c8102e">JULEGRUMS</text><rect x="70" y="94" width="180" height="6" fill="#d8d0c0"/><rect x="70" y="108" width="140" height="6" fill="#d8d0c0"/></g>
-<rect x="20" y="34" width="280" height="190" fill="#f6f1e7"/>
+<g id="letter"><rect x="40" y="40" width="240" height="150" fill="#fff"/><text x="160" y="80" text-anchor="middle" font-family="Archivo Black,Impact" font-size="18" fill="#a3172d">JULEGRUMS</text><rect x="70" y="94" width="180" height="6" fill="#d8d0c0"/><rect x="70" y="108" width="140" height="6" fill="#d8d0c0"/></g>
+<rect x="20" y="34" width="280" height="190" fill="#f6eedb"/>
 <path d="M20 224 L160 132 L300 224 Z" fill="#e3dccc"/>
 <path d="M20 34 L150 140 L20 224 Z" fill="#ece6d8"/>
 <path d="M300 34 L170 140 L300 224 Z" fill="#ddd5c4"/>
 <path d="M20 224 L300 224" stroke="#cfc6b3" stroke-width="2"/>
 <g id="flap"><path d="M20 34 L160 150 L300 34 Z" fill="#fbf8f1" stroke="#fff" stroke-width="2"/><path d="M24 36 L160 147" stroke="#e6dfcf" stroke-width="2"/></g>
-<circle cx="160" cy="150" r="22" fill="#c8102e"/><circle cx="160" cy="150" r="15" fill="#6e0817"/><text x="160" y="157" text-anchor="middle" font-family="Archivo Black,Impact" font-size="18" fill="#f6f1e7">J</text>
-<g transform="translate(184 174) rotate(-8)"><rect width="104" height="30" fill="#151012"/><text x="52" y="21" text-anchor="middle" font-family="Archivo Black,Impact" font-size="15" fill="#f6f1e7">${name}</text></g>
+<circle cx="160" cy="150" r="22" fill="#a3172d"/><circle cx="160" cy="150" r="15" fill="#5a0e19"/><text x="160" y="157" text-anchor="middle" font-family="Archivo Black,Impact" font-size="18" fill="#f6eedb">J</text>
+<g transform="translate(184 174) rotate(-8)"><rect width="104" height="30" fill="#0f2219"/><text x="52" y="21" text-anchor="middle" font-family="Archivo Black,Impact" font-size="15" fill="#f6eedb">${name}</text></g>
 <g transform="translate(38 62) rotate(-28)" fill="none" stroke-linecap="round"><path d="M0 0 H92 a9 9 0 0 1 0 18 H10" stroke="#8b9097" stroke-width="4"/><path d="M0 0 H92 a9 9 0 0 1 0 18 H10" stroke="#e4e7eb" stroke-width="1.5"/><circle cx="2" cy="9" r="9" stroke="#c3c7cd" stroke-width="3.5"/><rect x="82" y="-4" width="20" height="26" rx="5" fill="#9aa0a7" stroke="#6f747b" stroke-width="1.5"/></g>`}
 
 /* ---------- audio ---------- */
@@ -419,9 +425,9 @@ function ac(){try{if(navigator.audioSession)navigator.audioSession.type='playbac
 function env(c,g,t,v,len){g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len)}
 /* Komp: ferdigmiksede spor med ekte instrumentsamples (lyd/lag_komp.py). <audio> spiller også med stillemodus på iPhone. */
 const SONG={
-  oslo:{name:'Oslo-rock',bpm:152,desc:'garasjerock: fuzz-riff, vers og refreng',src:'lyd/oslo.mp3'},
-  punkrock:{name:'Punkrock',bpm:176,desc:'dempet vers, åpent refreng',src:'lyd/punk.mp3'},
-  hardcore:{name:'Hardcore',bpm:212,desc:'polka-beat og breakdown',src:'lyd/hardcore.mp3'}};
+  oslo:{name:'Nissens garasje',bpm:152,desc:'skitten garasjerock med fuzz-riff',src:'lyd/oslo.mp3'},
+  punkrock:{name:'Pepperkakepunk',bpm:176,desc:'rask punk, dempet vers og åpent refreng',src:'lyd/punk.mp3'},
+  hardcore:{name:'Ribbe-moshpit',bpm:212,desc:'hardcore med polka-beat og tung breakdown',src:'lyd/hardcore.mp3'}};
 const STYLES=['oslo','punkrock','hardcore'];let bstyle='oslo',player=null,loading=false;
 function startBeat(){
   if(!player){player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
@@ -599,10 +605,10 @@ $('#v-adm').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   commit();rAdm()});
 
 function drawWheel(){const R=140,pt=(deg,r)=>{const t=deg*Math.PI/180;return [(r*Math.sin(t)).toFixed(2),(-r*Math.cos(t)).toFixed(2)]};
-  const fills=['#151012','#f6f1e7','#6e0817','#f6f1e7','#151012','#f6f1e7'],ink=['#f6f1e7','#151012','#f6f1e7','#c8102e','#f6f1e7','#151012'];
-  $('#wg').innerHTML=`<circle r="${R+8}" fill="#151012"/>`+ST.map(([l],i)=>{const a0=i*60,a1=a0+60,[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R);
+  const fills=['#0f2219','#f6eedb','#1f4a35','#d4ad4f','#5a0e19','#f6eedb'],ink=['#f6eedb','#0f2219','#f6eedb','#0f2219','#f6eedb','#a3172d'];
+  $('#wg').innerHTML=`<circle r="${R+8}" fill="#0f2219"/>`+ST.map(([l],i)=>{const a0=i*60,a1=a0+60,[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R);
     return `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${fills[i]}"/><text transform="rotate(${a0+30}) translate(0 -86) rotate(${a0+30>180?90:-90})" text-anchor="middle" dominant-baseline="central" fill="${ink[i]}">${l}</text>`}).join('')+
-    `<circle r="22" fill="#c8102e" stroke="#f6f1e7" stroke-width="4"/>`}
+    `<circle r="22" fill="#a3172d" stroke="#f6eedb" stroke-width="4"/>`}
 let spinning=false;
 $('#spin').addEventListener('click',()=>{if(spinning)return;spinning=true;const a=S.a,i=Math.floor(Math.random()*ST.length);
   const r=a.rot-(a.rot%360)+360*5+(360-(i*60+30))+(Math.random()*30-15);
