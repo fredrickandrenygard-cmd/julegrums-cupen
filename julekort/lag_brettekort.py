@@ -10,11 +10,12 @@ from reportlab.lib.utils import simpleSplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = os.path.join(HERE, 'fonts') + '/'
-for n, f in [('Dirt', 'RubikDirt.ttf'), ('Black', 'ArchivoBlack.ttf'), ('Arch', 'Archivo.ttf'), ('ArchB', 'ArchivoBold.ttf')]:
+for n, f in [('PF', 'PlayfairBlack.ttf'), ('PFI', 'PlayfairBlackItalic.ttf'), ('Black', 'ArchivoBlack.ttf'), ('Arch', 'Archivo.ttf'), ('ArchB', 'ArchivoBold.ttf')]:
     pdfmetrics.registerFont(TTFont(n, F + f))
 
-RED = (0.784, 0.063, 0.18); DEEP = (0.43, 0.03, 0.09); BLK = (0.082, 0.063, 0.07)
-SNOW = (0.965, 0.945, 0.906); PIN = (0.765, 0.78, 0.80); GOLD = (0.83, 0.63, 0.12); WHITE = (1, 1, 1)
+# samme farger som nettsiden: grandmørk grønn, tranebær, krem og gull
+RED = (0.639, 0.09, 0.176); DEEP = (0.353, 0.055, 0.098); BLK = (0.059, 0.133, 0.098); PINE = (0.122, 0.29, 0.208)
+SNOW = (0.965, 0.933, 0.859); CREAM = SNOW; PIN = (0.765, 0.78, 0.80); GOLD = (0.831, 0.678, 0.31); WHITE = (1, 1, 1)
 BASE = 'https://fredrickandrenygard-cmd.github.io/julegrums-cupen/'
 PW, PH = landscape(A4); CW = PW / 2; CH = PH        # each panel = A5 portrait
 
@@ -37,7 +38,7 @@ def col(c, rgb): c.setFillColorRGB(*rgb)
 def stroke(c, rgb): c.setStrokeColorRGB(*rgb)
 
 def ransom(c, text, x, y, size):
-    pal = [(SNOW, BLK, 'Black', -4), (BLK, SNOW, 'Black', 3), (RED, SNOW, 'Dirt', 2), (DEEP, SNOW, 'Black', -2), (PIN, BLK, 'Black', 5)]
+    pal = [(WHITE, BLK, 'Black', -4), (BLK, SNOW, 'Black', 3), (RED, SNOW, 'PFI', 2), (PINE, SNOW, 'Black', -2), (GOLD, BLK, 'Black', 5)]
     pad = size * .12; ws = []
     for i, ch in enumerate(text):
         if ch == ' ': ws.append(size * .35); continue
@@ -47,7 +48,7 @@ def ransom(c, text, x, y, size):
         if ch != ' ':
             bg, fg, f, r = pal[(k * 3) % 5]; k += 1
             c.saveState(); c.translate(cx + w / 2, y + size * .35); c.rotate(r)
-            col(c, bg); c.rect(-w / 2 + size * .02, -size * .55, w - size * .04, size * 1.12, stroke=0, fill=1)
+            col(c, bg); stroke(c, GOLD); c.setLineWidth(.6); c.rect(-w / 2 + size * .02, -size * .55, w - size * .04, size * 1.12, stroke=1 if bg == WHITE else 0, fill=1)
             col(c, fg); c.setFont(f, size); c.drawCentredString(0, -size * .36, ch); c.restoreState()
         cx += w
 
@@ -67,7 +68,7 @@ def star(c, x, y, r, rgb, rot=0):
     p.close(); col(c, rgb); c.drawPath(p, stroke=0, fill=1)
 
 def floor_shadow(c, w):
-    col(c, (.88, .86, .83)); c.ellipse(-w, -9, w, 9, stroke=0, fill=1)
+    col(c, (.87, .82, .71)); c.ellipse(-w, -9, w, 9, stroke=0, fill=1)
 
 # ---------- motifs (drawn around origin, ~150pt tall, light from upper left) ----------
 def m_hat(c):
@@ -148,22 +149,36 @@ def tape(c, cx, cy, w, text, rot):
     c.saveState(); c.translate(cx, cy); c.rotate(rot)
     col(c, (.75, .73, .7)); c.rect(-w / 2 + 3, -15 - 3, w, 30, stroke=0, fill=1)
     col(c, BLK); c.rect(-w / 2, -15, w, 30, stroke=0, fill=1)
-    col(c, WHITE); c.setFont('Black', 11); c.drawCentredString(0, -4, text); c.restoreState()
+    stroke(c, GOLD); c.setLineWidth(1); c.line(-w / 2, 11, w / 2, 11); c.line(-w / 2, -11, w / 2, -11)
+    col(c, GOLD); c.setFont('Black', 11); c.drawCentredString(0, -4, text); c.restoreState()
+
+def frame(c, fill=True):
+    m = 7 * mm
+    if fill: col(c, CREAM); c.roundRect(m, m, CW - 2 * m, CH - 2 * m, 4 * mm, stroke=0, fill=1)
+    stroke(c, GOLD); c.setLineWidth(2); c.roundRect(m + 2.5 * mm, m + 2.5 * mm, CW - 2 * m - 5 * mm, CH - 2 * m - 5 * mm, 3 * mm, stroke=1, fill=0)
+    c.setLineWidth(.6); c.roundRect(m + 4 * mm, m + 4 * mm, CW - 2 * m - 8 * mm, CH - 2 * m - 8 * mm, 2 * mm, stroke=1, fill=0)
+    for x, y in ((m + 4 * mm, m + 4 * mm), (CW - m - 4 * mm, m + 4 * mm), (m + 4 * mm, CH - m - 4 * mm), (CW - m - 4 * mm, CH - m - 4 * mm)):
+        col(c, CREAM if fill else WHITE); c.circle(x, y, 2.6 * mm, stroke=0, fill=1); star(c, x, y, 2.4 * mm, RED if fill else GOLD)
+
+def divider(c, x, y, rgb=GOLD, w=22 * mm):
+    stroke(c, rgb); c.setLineWidth(1.2); c.line(x - w, y, x - 4 * mm, y); c.line(x + 4 * mm, y, x + w, y); star(c, x, y, 2.2 * mm, rgb)
 
 # ---------- panels ----------
 def front(c, ox, f):
-    c.saveState(); c.translate(ox, 0)
-    ransom(c, 'GOD JUL', CW / 2, CH - 30 * mm, 28)
-    col(c, BLK); c.setFont('Dirt', 52); c.drawCentredString(CW / 2, CH - 54 * mm, f['name'])
+    c.saveState(); c.translate(ox, 0); frame(c)
+    ransom(c, 'GOD JUL', CW / 2, CH - 32 * mm, 28)
+    col(c, BLK); c.setFont('PFI', 50); c.drawCentredString(CW / 2, CH - 56 * mm, f['name'])
+    divider(c, CW / 2, CH - 63 * mm)
     c.saveState(); c.translate(CW / 2, 58 * mm); c.scale(1.32, 1.32); MOTIF[f['motif']](c); c.restoreState()
-    tape(c, CW / 2, 33 * mm, CW - 20 * mm, 'IKKE ÅPNE FØR DOMMEREN SIER FRA', -4)
+    tape(c, CW / 2, 35 * mm, CW - 24 * mm, 'IKKE ÅPNE FØR DOMMEREN SIER FRA', -4)
     pin(c, 26 * mm, 37 * mm, 1.3, -30)
-    col(c, RED); c.setFont('Black', 9); c.drawCentredString(CW / 2, 17 * mm, 'JULESLAGET 2026')
+    col(c, RED); c.setFont('Black', 9); c.drawCentredString(CW / 2, 19 * mm, 'JULESLAGET 2026')
     c.restoreState()
 
 def back(c, ox):
-    c.saveState(); c.translate(ox, 0)
+    c.saveState(); c.translate(ox, 0); frame(c)
     ransom(c, 'JULESLAGET', CW / 2, CH / 2 + 30 * mm, 20); ransom(c, '2026', CW / 2, CH / 2 + 15 * mm, 20)
+    divider(c, CW / 2, CH / 2 + 6 * mm)
     col(c, BLK); c.setFont('Black', 14); c.drawCentredString(CW / 2, CH / 2 - 2 * mm, '3 deltakere · 3 runder · 1 taper')
     c.setFont('Arch', 12)
     for k, t in enumerate(['Inneholder: julegrums, punk og spor av verdighet.', 'Ingen angrerett. Ingen klagerett.', 'Dommerens ord er lov.']):
@@ -175,35 +190,35 @@ def back(c, ox):
     c.restoreState()
 
 def inside_left(c, ox, f):
-    c.saveState(); c.translate(ox, 0); L = 16 * mm; R = CW - 16 * mm; y = CH - 26 * mm
-    col(c, RED); c.setFont('Dirt', 26); c.drawString(L, y, f['hei']); y -= 13 * mm
+    c.saveState(); c.translate(ox, 0); frame(c, fill=False); L = 18 * mm; R = CW - 18 * mm; y = CH - 29 * mm
+    col(c, RED); c.setFont('PFI', 28); c.drawString(L, y, f['hei']); y -= 13 * mm
     col(c, BLK)
     for para in f['brev']:
-        for line in simpleSplit(para, 'Arch', 13.5, R - L): c.setFont('Arch', 13.5); c.drawString(L, y, line); y -= 19
+        for line in simpleSplit(para, 'Arch', 13, R - L): c.setFont('Arch', 13); c.drawString(L, y, line); y -= 18
         y -= 10
-    c.setFont('Black', 18); c.drawString(L, y - 6, '–'); c.setFont('Dirt', 22); c.drawString(L + 7 * mm, y - 6, 'Dommeren'); y -= 16 * mm
+    col(c, BLK); c.setFont('PFI', 22); c.drawString(L, y - 6, '– Dommeren'); y -= 15 * mm
     # rules box
-    bh = 46 * mm; col(c, RED); c.rect(L + 2.5 * mm, y - bh - 2.5 * mm, R - L, bh, stroke=0, fill=1)
-    col(c, BLK); c.rect(L, y - bh, R - L, bh, stroke=0, fill=1)
-    col(c, WHITE); c.setFont('Black', 14); c.drawString(L + 6 * mm, y - 11 * mm, 'Slik virker det')
-    c.setFont('Arch', 12)
+    bh = 44 * mm; col(c, GOLD); c.roundRect(L + 2.5 * mm, y - bh - 2.5 * mm, R - L, bh, 2.5 * mm, stroke=0, fill=1)
+    col(c, BLK); c.roundRect(L, y - bh, R - L, bh, 2.5 * mm, stroke=0, fill=1)
+    col(c, GOLD); c.setFont('PFI', 16); c.drawString(L + 6 * mm, y - 11 * mm, 'Slik virker det')
+    col(c, WHITE); c.setFont('Arch', 12)
     yy = y - 20 * mm
     for t in ['Alle tre tar reklamen. Vinneren er trygg.', 'De to andre møtes i punk-duellen.', 'Taperen snurrer straffehjulet.', 'Dommeren styrer alt fra sin telefon.']:
-        c.drawString(L + 6 * mm, yy, '•  ' + t); yy -= 16
-    stroke(c, BLK); c.setLineWidth(.8); c.setDash(3, 3); c.line(L, 34 * mm, R, 34 * mm); c.setDash()
-    col(c, BLK); c.setFont('ArchB', 11); c.drawString(L, 27 * mm, 'P.S.')
-    c.setFont('Arch', 11); yy = 27 * mm
+        star(c, L + 7.5 * mm, yy + 3.5, 2.6, GOLD); col(c, WHITE); c.drawString(L + 11 * mm, yy, t); yy -= 16
+    stroke(c, GOLD); c.setLineWidth(.8); c.setDash(3, 3); c.line(L, 35 * mm, R, 35 * mm); c.setDash()
+    col(c, RED); c.setFont('PFI', 12); c.drawString(L, 28 * mm, 'P.S.')
+    col(c, BLK); c.setFont('Arch', 11); yy = 28 * mm
     for line in simpleSplit('Leser du dette før dommeren har sagt fra? Nissen har notert det. Det kan bli trukket fra i poeng.', 'Arch', 11, R - L - 10 * mm):
         c.drawString(L + 10 * mm, yy, line); yy -= 14
     c.restoreState()
 
 def inside_right(c, ox, f):
-    c.saveState(); c.translate(ox, 0)
-    col(c, BLK); c.setFont('Dirt', 24); c.drawCentredString(CW / 2, CH - 26 * mm, 'Skann når dommeren')
-    c.drawCentredString(CW / 2, CH - 36 * mm, 'sier fra')
-    s = 62 * mm; M = 10 * mm; qx = (CW - s) / 2; qy = CH - 44 * mm - M - s + 5 * mm
-    col(c, RED); c.rect(qx - M + 3 * mm, qy - M - 3 * mm, s + 2 * M, s + 2 * M, stroke=0, fill=1)
-    col(c, WHITE); stroke(c, BLK); c.setLineWidth(2.5); c.rect(qx - M, qy - M, s + 2 * M, s + 2 * M, stroke=1, fill=1)
+    c.saveState(); c.translate(ox, 0); frame(c, fill=False)
+    col(c, BLK); c.setFont('PF', 24); c.drawCentredString(CW / 2, CH - 27 * mm, 'Skann når dommeren')
+    col(c, RED); c.setFont('PFI', 24); c.drawCentredString(CW / 2, CH - 37 * mm, 'sier fra')
+    s = 58 * mm; M = 10 * mm; qx = (CW - s) / 2; qy = CH - 44 * mm - M - s + 3 * mm
+    col(c, GOLD); c.roundRect(qx - M + 3 * mm, qy - M - 3 * mm, s + 2 * M, s + 2 * M, 2.5 * mm, stroke=0, fill=1)
+    col(c, WHITE); stroke(c, BLK); c.setLineWidth(2.5); c.roundRect(qx - M, qy - M, s + 2 * M, s + 2 * M, 2.5 * mm, stroke=1, fill=1)
     # mask chosen per person: the automatic choice for Jim (mask 2) scanned poorly in tests
     q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0, mask_pattern=f['mask']); q.add_data(BASE + '#' + f['slug']); q.make(fit=True)
     m = q.get_matrix(); n = len(m); u = s / n; col(c, BLK)
@@ -211,11 +226,11 @@ def inside_right(c, ox, f):
         for k, v in enumerate(row):
             if v: c.rect(qx + k * u, qy + s - (r + 1) * u, u + .05, u + .05, stroke=0, fill=1)
     pin(c, qx + s + 2 * mm, qy + s + M + 4 * mm, 1.2, -18)
-    y = qy - M - 19 * mm; x = CW / 2 - 50 * mm
+    y = qy - M - 18 * mm; x = CW / 2 - 50 * mm
     col(c, BLK); c.setFont('Black', 11); c.drawString(x, y + 8 * mm, 'FLAUHETSNIVÅ')
     for i, (lab, n) in enumerate([('Reklamen', 3), ('Punk-duellen', 4), ('Straffehjulet', 5)]): flau(c, x, y - i * 9 * mm, n, lab)
-    col(c, BLK); c.setFont('ArchB', 12); c.drawCentredString(CW / 2, 21 * mm, 'Ta med mobilen. Skru på lyden.')
-    c.setFont('Arch', 12); c.drawCentredString(CW / 2, 15 * mm, 'Det er ingen vei tilbake.')
+    col(c, BLK); c.setFont('ArchB', 12); c.drawCentredString(CW / 2, 24 * mm, 'Ta med mobilen. Skru på lyden.')
+    c.setFont('Arch', 12); c.drawCentredString(CW / 2, 18.5 * mm, 'Det er ingen vei tilbake.')
     c.restoreState()
 
 def fold_ticks(c):
